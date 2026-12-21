@@ -12,11 +12,15 @@ __pycache__/
 .python-version
 env/
 venv/
+.venv/
 .venv-wsl/
 ENV/
 build/
 dist/
 *.egg-info/
+
+# Claude Code per-machine settings
+.claude/settings.local.json
 
 # IDE
 .vscode/

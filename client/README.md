@@ -88,9 +88,13 @@ Install the following libraries via Arduino IDE Library Manager:
    - Search for "Adafruit AS5600"
    - Install latest version (dependencies will install automatically)
 
-4. **ArduinoJson** by Benoit Blanchon
-   - Search for "ArduinoJson"
-   - Install version 6.x or newer
+4. **DallasTemperature** by Miles Burton
+   - Search for "DallasTemperature"
+   - Install latest version (OneWire will install automatically)
+
+5. **Adafruit ADS1X15** (only for the `ads_probe` and `sensor_test` diagnostics)
+   - Search for "Adafruit ADS1X15"
+   - Install latest version
 
 See [libraries/library_dependencies.txt](libraries/library_dependencies.txt) for detailed instructions.
 

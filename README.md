@@ -32,20 +32,27 @@ This monorepo contains:
 
 ```
 weather_station/
-├── client/              # Arduino project
-│   ├── main/
-│   │   └── main.ino     # Main Arduino sketch
-│   ├── libraries/         # Library documentation
+├── client/                    # Arduino project
+│   ├── main/                  # Main sketch, packet struct, I2C ADC driver
+│   ├── diagnostics/           # Standalone sensor / I2C test sketches
+│   ├── libraries/             # Library documentation
+│   ├── reference/             # Original example sketches
 │   └── README.md
-├── server/              # Raspberry Pi server
+├── server/                    # Raspberry Pi server
 │   ├── src/
 │   │   ├── receiver.py
-│   │   └── config.json
+│   │   └── config.json        # Local only, holds API tokens (not in git)
 │   ├── config/
-│   │   └── openhab_config/
+│   │   ├── openhab_config/    # Items, rules, sitemap, persistence, UI
+│   │   └── grafana/           # Dashboards and provisioning
+│   ├── deploy_openhab.py      # Deploys config and receiver to the Pi
+│   ├── execute_command.py     # Runs a command on the Pi over SSH
+│   ├── validate_pipeline.py   # Checks data is flowing end to end
+│   ├── capture_serial.py      # Captures Arduino serial output
+│   ├── backfill_influxdb.py   # Backfills InfluxDB history
 │   ├── requirements.txt
 │   └── README.md
-└── README.md            # This file
+└── README.md                  # This file
 ```
 
 ## Quick Start
@@ -102,5 +109,5 @@ This project is open source. Feel free to modify and use as needed.
 ## Credits
 
 - Circuit design: Norbert Wuertz
-- Revision: 1.0
+- Board revision: 3
 - Date: 2025-11-21

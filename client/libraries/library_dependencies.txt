@@ -19,7 +19,7 @@ Install these libraries via Arduino IDE Library Manager (Sketch > Include Librar
 
 3. Adafruit AS5600 Library
    - Library Name: Adafruit AS5600 Library
-   - Version: Latest (1.2.0 or newer)
+   - Version: Latest (1.0.0 or newer)
    - Purpose: AS5600 magnetic rotary position sensor (wind direction)
    - Dependencies: Adafruit Unified Sensor, Adafruit BusIO
    - Installation: Search for "Adafruit AS5600" in Library Manager
@@ -28,7 +28,7 @@ Install these libraries via Arduino IDE Library Manager (Sketch > Include Librar
 4. Adafruit ADS1X15
    - Library Name: Adafruit ADS1X15
    - Version: Latest (2.4.0 or newer)
-   - Purpose: ADS1115 4-channel 16-bit ADC (light, UV, solar battery voltage, current shunt)
+   - Purpose: Diagnostics only (ads_probe, sensor_test); main.ino uses its own driver, client/main/i2c_adc.h
    - Dependencies: Adafruit BusIO
    - Installation: Search for "Adafruit ADS1X15" in Library Manager
 
@@ -44,12 +44,6 @@ Install these libraries via Arduino IDE Library Manager (Sketch > Include Librar
    - Version: Latest (2.3.7 or newer)
    - Purpose: 1-Wire bus protocol for DS18B20
    - Installation: Installed automatically with DallasTemperature, or search "OneWire"
-
-7. ArduinoJson by Benoit Blanchon
-   - Library Name: ArduinoJson
-   - Version: Latest (6.x or newer)
-   - Purpose: JSON serialization for data transmission
-   - Installation: Search for "ArduinoJson" in Library Manager
 
 Built-in Libraries (no installation needed):
 - SPI: Serial Peripheral Interface for NRF24L01
@@ -68,28 +62,7 @@ If Library Manager doesn't work, you can install libraries manually:
    - RF24: https://github.com/nRF24/RF24
    - Adafruit BME280: https://github.com/adafruit/Adafruit_BME280_Library
    - Adafruit AS5600: https://github.com/adafruit/Adafruit_AS5600
-   - ArduinoJson: https://github.com/bblanchon/ArduinoJson
 2. Extract to Arduino libraries folder:
    - Windows: Documents/Arduino/libraries/
    - Mac: ~/Documents/Arduino/libraries/
    - Linux: ~/Arduino/libraries/
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

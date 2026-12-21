@@ -145,7 +145,7 @@ EOF
 ```bash
 # Check if the receiver process is running on the server
 ssh -i /tmp/openhab_key -o StrictHostKeyChecking=no admin@192.168.86.45 \
-  "systemctl status weather-station-receiver 2>/dev/null || ps aux | grep receiver | grep -v grep"
+  "systemctl status weather-station 2>/dev/null || ps aux | grep receiver | grep -v grep"
 ```
 
 ### Check OpenHAB server health

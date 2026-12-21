@@ -14,6 +14,9 @@ requests>=2.31.0
 paramiko>=3.0.0
 scp>=0.14.0
 
+# Serial capture from the Arduino (capture_serial.py)
+pyserial>=3.5
+
 # Optional: For MQTT support (if using MQTT instead of REST API)
 # paho-mqtt>=1.6.1
 

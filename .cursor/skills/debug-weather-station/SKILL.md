@@ -9,16 +9,16 @@ description: Debug and troubleshoot weather station services, check service stat
 
 ### Check Both Services
 ```powershell
-ssh -F .ssh/config server-deploy "sudo systemctl is-active openhab weather-station"
+ssh -F .ssh/ssh_config server-deploy "sudo systemctl is-active openhab weather-station"
 ```
 
 ### Check Individual Services
 ```powershell
 # OpenHAB service
-ssh -F .ssh/config server-deploy "sudo systemctl status openhab"
+ssh -F .ssh/ssh_config server-deploy "sudo systemctl status openhab"
 
 # Weather station receiver service
-ssh -F .ssh/config server-deploy "sudo systemctl status weather-station"
+ssh -F .ssh/ssh_config server-deploy "sudo systemctl status weather-station"
 ```
 
 Use when: User asks about service status, wants to check if services are running, or needs to verify service health.
@@ -27,21 +27,21 @@ Use when: User asks about service status, wants to check if services are running
 
 ### Recent Receiver Logs
 ```powershell
-ssh -F .ssh/config server-deploy "sudo journalctl -u weather-station -n 50 --no-pager"
+ssh -F .ssh/ssh_config server-deploy "sudo journalctl -u weather-station -n 50 --no-pager"
 ```
 
 ### Recent OpenHAB Logs
 ```powershell
-ssh -F .ssh/config server-deploy "sudo journalctl -u openhab -n 50 --no-pager"
+ssh -F .ssh/ssh_config server-deploy "sudo journalctl -u openhab -n 50 --no-pager"
 ```
 
 ### Search for Errors
 ```powershell
 # Receiver errors
-ssh -F .ssh/config server-deploy "sudo journalctl -u weather-station --since '1 hour ago' | grep -i error"
+ssh -F .ssh/ssh_config server-deploy "sudo journalctl -u weather-station --since '1 hour ago' | grep -i error"
 
 # OpenHAB errors
-ssh -F .ssh/config server-deploy "sudo journalctl -u openhab --since '1 hour ago' | grep -i error"
+ssh -F .ssh/ssh_config server-deploy "sudo journalctl -u openhab --since '1 hour ago' | grep -i error"
 ```
 
 Use when: User wants to see recent logs, check for errors, or view service output.
@@ -52,17 +52,17 @@ When a service won't start:
 
 1. **Check service status**:
 ```powershell
-ssh -F .ssh/config server-deploy "sudo systemctl status weather-station"
+ssh -F .ssh/ssh_config server-deploy "sudo systemctl status weather-station"
 ```
 
 2. **View recent logs**:
 ```powershell
-ssh -F .ssh/config server-deploy "sudo journalctl -u weather-station -n 100 --no-pager"
+ssh -F .ssh/ssh_config server-deploy "sudo journalctl -u weather-station -n 100 --no-pager"
 ```
 
 3. **Check Python dependencies**:
 ```powershell
-ssh -F .ssh/config server-deploy "cd ~/weather_station/server/src && .venv/bin/python -c 'import pyrf24; print(\"OK\")'"
+ssh -F .ssh/ssh_config server-deploy "cd ~/weather_station/server/src && .venv/bin/python -c 'import pyrf24; print(\"OK\")'"
 ```
 
 4. **Analyze errors and suggest fixes** based on log output
@@ -75,17 +75,17 @@ When OpenHAB isn't getting data:
 
 1. **Check receiver service status**:
 ```powershell
-ssh -F .ssh/config server-deploy "sudo systemctl is-active weather-station"
+ssh -F .ssh/ssh_config server-deploy "sudo systemctl is-active weather-station"
 ```
 
 2. **Check receiver logs for transmission errors**:
 ```powershell
-ssh -F .ssh/config server-deploy "sudo journalctl -u weather-station --since '10 minutes ago' | grep -i error"
+ssh -F .ssh/ssh_config server-deploy "sudo journalctl -u weather-station --since '10 minutes ago' | grep -i error"
 ```
 
 3. **Test OpenHAB REST API**:
 ```powershell
-ssh -F .ssh/config server-deploy "curl -X PUT http://localhost:8080/rest/items/WeatherStation_Temperature/state -H 'Content-Type: text/plain' -d '25.5'"
+ssh -F .ssh/ssh_config server-deploy "curl -X PUT http://localhost:8080/rest/items/WeatherStation_Temperature/state -H 'Content-Type: text/plain' -d '25.5'"
 ```
 
 4. **Verify item names match** between receiver and OpenHAB config
@@ -96,19 +96,19 @@ Use when: User reports OpenHAB not receiving data, items aren't updating, or dat
 
 ### Restart Weather Station Service
 ```powershell
-ssh -F .ssh/config server-deploy "sudo systemctl restart weather-station"
-ssh -F .ssh/config server-deploy "sleep 2 && sudo systemctl is-active weather-station"
+ssh -F .ssh/ssh_config server-deploy "sudo systemctl restart weather-station"
+ssh -F .ssh/ssh_config server-deploy "sleep 2 && sudo systemctl is-active weather-station"
 ```
 
 ### Restart OpenHAB Service
 ```powershell
-ssh -F .ssh/config server-deploy "sudo systemctl restart openhab"
-ssh -F .ssh/config server-deploy "sleep 2 && sudo systemctl is-active openhab"
+ssh -F .ssh/ssh_config server-deploy "sudo systemctl restart openhab"
+ssh -F .ssh/ssh_config server-deploy "sleep 2 && sudo systemctl is-active openhab"
 ```
 
 ### Restart Both Services
 ```powershell
-ssh -F .ssh/config server-deploy "sudo systemctl restart openhab weather-station"
+ssh -F .ssh/ssh_config server-deploy "sudo systemctl restart openhab weather-station"
 ```
 
 Use when: User wants to restart services, reboot services, or restart after configuration changes.
@@ -117,10 +117,10 @@ Use when: User wants to restart services, reboot services, or restart after conf
 
 ```powershell
 # Check file permissions
-ssh -F .ssh/config server-deploy "ls -la /etc/openhab/items/weather_station.items"
+ssh -F .ssh/ssh_config server-deploy "ls -la /etc/openhab/items/weather_station.items"
 
 # Test OpenHAB user readability
-ssh -F .ssh/config server-deploy "sudo -u openhab test -r /etc/openhab/items/weather_station.items && echo 'Readable' || echo 'Not readable'"
+ssh -F .ssh/ssh_config server-deploy "sudo -u openhab test -r /etc/openhab/items/weather_station.items && echo 'Readable' || echo 'Not readable'"
 ```
 
 Use when: User reports permission issues, OpenHAB can't read config files, or file access problems.

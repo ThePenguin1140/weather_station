@@ -8,7 +8,7 @@ This guide provides step-by-step instructions for deploying the weather station 
 
 - **Python 3.7+**: Ensure Python is installed and accessible
 - **Virtual Environment**: Create and activate a virtual environment (see below)
-- **SSH Access**: SSH keys configured in `.ssh/config` (see `server/SETUP_DEPLOY_USER.md`)
+- **SSH Access**: SSH keys configured in `.ssh/ssh_config` (see `server/SETUP_DEPLOY_USER.md`)
 - **Required Python Packages**: Installed in virtual environment (see `server/requirements.txt`)
 
 ### Remote Server (Raspberry Pi 4 Model B)
@@ -18,7 +18,7 @@ This guide provides step-by-step instructions for deploying the weather station 
 - **Services**:
   - `openhab` service running
   - `weather-station` service created (see `server/SETUP_DEPLOY_USER.md` Step 7)
-- **SSH Access**: Configured via `.ssh/config` using `server-deploy` host
+- **SSH Access**: Configured via `.ssh/ssh_config` using `server-deploy` host
 
 ## Quick Start
 
@@ -44,13 +44,13 @@ pip install -r server/requirements.txt
 
 ```powershell
 # Test SSH connection to deployment server
-ssh -F .ssh/config server-deploy "echo 'Connection successful'"
+ssh -F .ssh/ssh_config server-deploy "echo 'Connection successful'"
 ```
 
 If connection fails, verify:
 
 - SSH keys are in `.ssh/` directory
-- `.ssh/config` has correct `server-deploy` host configuration
+- `.ssh/ssh_config` has correct `server-deploy` host configuration
 - Remote server is accessible on the network
 - See `server/SETUP_DEPLOY_USER.md` for setup instructions
 
@@ -181,9 +181,9 @@ The `deploy_openhab.py` script supports the following options:
 | `--receiver-dir`          | Remote directory for receiver files       | `~/weather_station/server/src` |
 | `--receiver-service-name` | Name of receiver systemd service          | `weather-station`              |
 | `--remote-dir`            | Remote OpenHAB config directory           | `/etc/openhab`                 |
-| `--host`                  | SSH host alias from `.ssh/config`         | `server-deploy`                |
+| `--host`                  | SSH host alias from `.ssh/ssh_config`         | `server-deploy`                |
 | `--config-dir`            | Local OpenHAB config directory            | `server/config/openhab_config` |
-| `--ssh-config`            | Path to SSH config file                   | `.ssh/config`                  |
+| `--ssh-config`            | Path to SSH config file                   | `.ssh/ssh_config`                  |
 
 ## Verification Procedures
 
@@ -193,27 +193,27 @@ After deployment, verify files were deployed correctly:
 
 ```powershell
 # Check OpenHAB config files
-ssh -F .ssh/config server-deploy "ls -la /etc/openhab/items/weather_station.items"
-ssh -F .ssh/config server-deploy "ls -la /etc/openhab/rules/weather_station.rules"
-ssh -F .ssh/config server-deploy "ls -la /etc/openhab/sitemaps/weather_station.sitemap"
-ssh -F .ssh/config server-deploy "ls -la /etc/openhab/persistence/rrd4j.persist"
-ssh -F .ssh/config server-deploy "ls -la /etc/openhab/services/rrd4j.cfg"
+ssh -F .ssh/ssh_config server-deploy "ls -la /etc/openhab/items/weather_station.items"
+ssh -F .ssh/ssh_config server-deploy "ls -la /etc/openhab/rules/weather_station.rules"
+ssh -F .ssh/ssh_config server-deploy "ls -la /etc/openhab/sitemaps/weather_station.sitemap"
+ssh -F .ssh/ssh_config server-deploy "ls -la /etc/openhab/persistence/rrd4j.persist"
+ssh -F .ssh/ssh_config server-deploy "ls -la /etc/openhab/services/rrd4j.cfg"
 
 # Check receiver files
-ssh -F .ssh/config server-deploy "ls -la ~/weather_station/server/src/receiver.py"
+ssh -F .ssh/ssh_config server-deploy "ls -la ~/weather_station/server/src/receiver.py"
 ```
 
 ### Check Service Status
 
 ```powershell
 # Check OpenHAB service
-ssh -F .ssh/config server-deploy "sudo systemctl status openhab"
+ssh -F .ssh/ssh_config server-deploy "sudo systemctl status openhab"
 
 # Check weather station receiver service
-ssh -F .ssh/config server-deploy "sudo systemctl status weather-station"
+ssh -F .ssh/ssh_config server-deploy "sudo systemctl status weather-station"
 
 # Check both services are active
-ssh -F .ssh/config server-deploy "sudo systemctl is-active openhab weather-station"
+ssh -F .ssh/ssh_config server-deploy "sudo systemctl is-active openhab weather-station"
 ```
 
 Expected output: `active` for both services.
@@ -253,13 +253,13 @@ First-time deployment of the entire system:
 .\venv\Scripts\Activate.ps1
 
 # 2. Verify SSH connection
-ssh -F .ssh/config server-deploy "whoami"
+ssh -F .ssh/ssh_config server-deploy "whoami"
 
 # 3. Full deployment
 python server/deploy_openhab.py
 
 # 4. Verify services are running
-ssh -F .ssh/config server-deploy "sudo systemctl is-active openhab weather-station"
+ssh -F .ssh/ssh_config server-deploy "sudo systemctl is-active openhab weather-station"
 ```
 
 ### Scenario 2: Update Receiver Code Only
@@ -291,7 +291,7 @@ Deploy files but restart services manually:
 python server/deploy_openhab.py --no-restart
 
 # Later, restart services manually
-ssh -F .ssh/config server-deploy "sudo systemctl restart openhab weather-station"
+ssh -F .ssh/ssh_config server-deploy "sudo systemctl restart openhab weather-station"
 ```
 
 ### Scenario 5: Preview Before Deployment
@@ -312,8 +312,8 @@ python server/deploy_openhab.py --dry-run
 **Solutions**:
 
 1. Verify SSH keys exist: `Test-Path .ssh/deploy_key`
-2. Test SSH connection: `ssh -F .ssh/config server-deploy "echo test"`
-3. Check `.ssh/config` has correct `server-deploy` host
+2. Test SSH connection: `ssh -F .ssh/ssh_config server-deploy "echo test"`
+3. Check `.ssh/ssh_config` has correct `server-deploy` host
 4. Verify remote server is accessible: `ping weatherstation` (or IP from config)
 5. See `server/SETUP_DEPLOY_USER.md` for SSH setup
 
@@ -325,11 +325,11 @@ python server/deploy_openhab.py --dry-run
 
 1. Verify deployment user is in `openhab` group:
    ```powershell
-   ssh -F .ssh/config server-deploy "groups"
+   ssh -F .ssh/ssh_config server-deploy "groups"
    ```
 2. Check directory permissions:
    ```powershell
-   ssh -F .ssh/config server-deploy "ls -ld /etc/openhab/items"
+   ssh -F .ssh/ssh_config server-deploy "ls -ld /etc/openhab/items"
    ```
 3. See `server/SETUP_DEPLOY_USER.md` Step 3 for permission setup
 
@@ -341,11 +341,11 @@ python server/deploy_openhab.py --dry-run
 
 1. Verify service exists:
    ```powershell
-   ssh -F .ssh/config server-deploy "sudo systemctl list-units | grep weather-station"
+   ssh -F .ssh/ssh_config server-deploy "sudo systemctl list-units | grep weather-station"
    ```
 2. Check sudo permissions:
    ```powershell
-   ssh -F .ssh/config server-deploy "sudo -n systemctl restart openhab"
+   ssh -F .ssh/ssh_config server-deploy "sudo -n systemctl restart openhab"
    ```
 3. See `server/SETUP_DEPLOY_USER.md` Step 6 for sudoers configuration
 4. For `weather-station` service, see Step 7 for service creation
@@ -358,19 +358,19 @@ python server/deploy_openhab.py --dry-run
 
 1. Check file permissions (OpenHAB user must be able to read):
    ```powershell
-   ssh -F .ssh/config server-deploy "sudo -u openhab test -r /etc/openhab/items/weather_station.items && echo 'Readable'"
+   ssh -F .ssh/ssh_config server-deploy "sudo -u openhab test -r /etc/openhab/items/weather_station.items && echo 'Readable'"
    ```
 2. Check OpenHAB logs for errors:
    ```powershell
-   ssh -F .ssh/config server-deploy "sudo journalctl -u openhab -n 50 | grep -i error"
+   ssh -F .ssh/ssh_config server-deploy "sudo journalctl -u openhab -n 50 | grep -i error"
    ```
 3. Verify OpenHAB config directory:
    ```powershell
-   ssh -F .ssh/config server-deploy "printenv OPENHAB_CONF"
+   ssh -F .ssh/ssh_config server-deploy "printenv OPENHAB_CONF"
    ```
 4. Restart OpenHAB service:
    ```powershell
-   ssh -F .ssh/config server-deploy "sudo systemctl restart openhab"
+   ssh -F .ssh/ssh_config server-deploy "sudo systemctl restart openhab"
    ```
 
 ### Persistence or charts show gaps after deploying rrd4j.cfg
@@ -382,9 +382,9 @@ python server/deploy_openhab.py --dry-run
 **Solution**: Remove the weather station RRD files and restart OpenHAB so new files are created with the custom datasource:
 
 ```powershell
-ssh -F .ssh/config server-deploy "sudo systemctl stop openhab"
-ssh -F .ssh/config server-deploy "sudo rm /var/lib/openhab/persistence/rrd4j/WeatherStation_*.rrd"
-ssh -F .ssh/config server-deploy "sudo systemctl start openhab"
+ssh -F .ssh/ssh_config server-deploy "sudo systemctl stop openhab"
+ssh -F .ssh/ssh_config server-deploy "sudo rm /var/lib/openhab/persistence/rrd4j/WeatherStation_*.rrd"
+ssh -F .ssh/ssh_config server-deploy "sudo systemctl start openhab"
 ```
 
 ### Python Dependencies Not Installing
@@ -395,16 +395,16 @@ ssh -F .ssh/config server-deploy "sudo systemctl start openhab"
 
 1. Check remote virtual environment exists:
    ```powershell
-   ssh -F .ssh/config server-deploy "test -x ~/weather_station/server/src/.venv/bin/python && echo 'Exists'"
+   ssh -F .ssh/ssh_config server-deploy "test -x ~/weather_station/server/src/.venv/bin/python && echo 'Exists'"
    ```
 2. Verify `python3-venv` package is installed on remote:
    ```powershell
-   ssh -F .ssh/config server-deploy "dpkg -l | grep python3-venv"
+   ssh -F .ssh/ssh_config server-deploy "dpkg -l | grep python3-venv"
    ```
 3. Check deployment logs for pip install errors
 4. Manually install dependencies:
    ```powershell
-   ssh -F .ssh/config server-deploy "cd ~/weather_station/server/src && .venv/bin/pip install -r requirements.txt"
+   ssh -F .ssh/ssh_config server-deploy "cd ~/weather_station/server/src && .venv/bin/pip install -r requirements.txt"
    ```
 
 ## Advanced Usage

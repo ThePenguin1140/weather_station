@@ -44,8 +44,8 @@ Examples:
     )
     parser.add_argument(
         '--ssh-config',
-        default='.ssh/config',
-        help='Path to SSH config file (default: .ssh/config)'
+        default='.ssh/ssh_config',
+        help='Path to SSH config file (default: .ssh/ssh_config)'
     )
     parser.add_argument(
         '--host',

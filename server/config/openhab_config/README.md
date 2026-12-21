@@ -65,11 +65,9 @@ The sitemap file defines a comprehensive dashboard for displaying weather statio
 **Access the Dashboard:**
 
 - **Basic UI**: `http://your-openhab:8080/basicui/app?sitemap=weather_station`
-- **Main UI**: Create a custom dashboard using the Main UI (see `DASHBOARD_GUIDE.md` for detailed instructions)
+- **Main UI**: Create a custom dashboard using the Main UI
 
 **Note**: In OpenHAB 5.0.3, the main UI may not display sitemaps by default. Consider customizing your Overview page instead, or access sitemaps via the Basic UI.
-
-**For detailed dashboard usage and customization, see [DASHBOARD_GUIDE.md](DASHBOARD_GUIDE.md)**
 
 ### Rules File (`weather_station.rules`)
 
