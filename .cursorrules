@@ -25,7 +25,7 @@ weather_station/
 │   ├── execute_command.py   # SSH command execution utility
 │   └── requirements.txt     # Python dependencies
 ├── .ssh/
-│   └── config               # SSH configuration (DO NOT COMMIT)
+│   └── ssh_config           # SSH configuration (DO NOT COMMIT)
 └── README.md
 ```
 
@@ -46,12 +46,12 @@ weather_station/
   - `openhab` - OpenHAB home automation platform
   - `weather-station` - Python receiver service
 - **OpenHAB URL**: http://weatherstation:8080
-- **SSH Access**: Via `.ssh/config` using `server-deploy` host
+- **SSH Access**: Via `.ssh/ssh_config` using `server-deploy` host
 - **Deployment User**: `openhab-deploy` (limited sudo access)
 
 ## SSH Configuration
 
-SSH configuration is in `.ssh/config` (DO NOT COMMIT - contains sensitive credentials).
+SSH configuration is in `.ssh/ssh_config` (DO NOT COMMIT - contains sensitive credentials).
 
 **Host Aliases**:
 - `server-deploy`: Deployment user (`openhab-deploy`) - used for deployments
@@ -60,17 +60,17 @@ SSH configuration is in `.ssh/config` (DO NOT COMMIT - contains sensitive creden
 **Usage**:
 ```powershell
 # Connect to deployment server
-ssh -F .ssh/config server-deploy
+ssh -F .ssh/ssh_config server-deploy
 
 # Execute remote command
-ssh -F .ssh/config server-deploy "command"
+ssh -F .ssh/ssh_config server-deploy "command"
 ```
 
 ## Deployment Workflow
 
 ### Prerequisites
 1. Activate virtual environment: `.\venv\Scripts\Activate.ps1`
-2. Ensure SSH keys are configured in `.ssh/config`
+2. Ensure SSH keys are configured in `.ssh/ssh_config`
 3. Verify deployment user has proper permissions (see `server/SETUP_DEPLOY_USER.md`)
 
 ### Deployment Commands
@@ -126,28 +126,28 @@ python server/deploy_openhab.py --receiver_config
 ### Service Status
 ```powershell
 # Check OpenHAB service
-ssh -F .ssh/config server-deploy "sudo systemctl status openhab"
+ssh -F .ssh/ssh_config server-deploy "sudo systemctl status openhab"
 
 # Check weather station receiver service
-ssh -F .ssh/config server-deploy "sudo systemctl status weather-station"
+ssh -F .ssh/ssh_config server-deploy "sudo systemctl status weather-station"
 
 # Check both services
-ssh -F .ssh/config server-deploy "sudo systemctl is-active openhab weather-station"
+ssh -F .ssh/ssh_config server-deploy "sudo systemctl is-active openhab weather-station"
 ```
 
 ### View Logs
 ```powershell
 # OpenHAB logs (real-time)
-ssh -F .ssh/config server-deploy "sudo journalctl -u openhab -f"
+ssh -F .ssh/ssh_config server-deploy "sudo journalctl -u openhab -f"
 
 # Receiver logs (real-time)
-ssh -F .ssh/config server-deploy "sudo journalctl -u weather-station -f"
+ssh -F .ssh/ssh_config server-deploy "sudo journalctl -u weather-station -f"
 
 # Last 100 lines of OpenHAB logs
-ssh -F .ssh/config server-deploy "sudo journalctl -u openhab -n 100 --no-pager"
+ssh -F .ssh/ssh_config server-deploy "sudo journalctl -u openhab -n 100 --no-pager"
 
 # Search for errors
-ssh -F .ssh/config server-deploy "sudo journalctl -u weather-station --since '1 hour ago' | grep -i error"
+ssh -F .ssh/ssh_config server-deploy "sudo journalctl -u weather-station --since '1 hour ago' | grep -i error"
 ```
 
 ### OpenHAB Access
@@ -190,7 +190,10 @@ arduino-cli monitor -p COM4
 ```powershell
 arduino-cli lib install "RF24"
 arduino-cli lib install "Adafruit BME280 Library"
-arduino-cli lib install "ArduinoJson"
+arduino-cli lib install "Adafruit AS5600 Library"
+arduino-cli lib install "Adafruit ADS1X15"
+arduino-cli lib install "DallasTemperature"
+arduino-cli lib install "OneWire"
 ```
 
 ### Arduino Configuration
@@ -213,7 +216,7 @@ arduino-cli lib install "ArduinoJson"
 - **Receiver Application**: `server/src/receiver.py`
 - **Receiver Config**: `server/src/config.json`
 - **Arduino Sketch**: `client/main/main.ino`
-- **SSH Config**: `.ssh/config` (DO NOT COMMIT)
+- **SSH Config**: `.ssh/ssh_config` (DO NOT COMMIT)
 - **OpenHAB Config**: `server/config/openhab_config/`
 
 ### Remote File Locations

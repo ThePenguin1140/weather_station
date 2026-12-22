@@ -88,7 +88,10 @@ Common libraries for this project:
 ```powershell
 arduino-cli lib install "RF24"
 arduino-cli lib install "Adafruit BME280 Library"
-arduino-cli lib install "ArduinoJson"
+arduino-cli lib install "Adafruit AS5600 Library"
+arduino-cli lib install "Adafruit ADS1X15"
+arduino-cli lib install "DallasTemperature"
+arduino-cli lib install "OneWire"
 ```
 
 Use when: User reports missing library errors or needs to install dependencies.

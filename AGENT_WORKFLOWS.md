@@ -34,7 +34,7 @@ When working with the Cursor agent, you can use natural language prompts. The ag
 ```powershell
 .\venv\Scripts\Activate.ps1
 python server/deploy_openhab.py --skip-openhab
-ssh -F .ssh/config server-deploy "sudo systemctl status weather-station"
+ssh -F .ssh/ssh_config server-deploy "sudo systemctl status weather-station"
 ```
 
 ### Deploy OpenHAB Configuration
@@ -54,8 +54,8 @@ ssh -F .ssh/config server-deploy "sudo systemctl status weather-station"
 ```powershell
 .\venv\Scripts\Activate.ps1
 python server/deploy_openhab.py --skip-receiver
-ssh -F .ssh/config server-deploy "ls -la /etc/openhab/items/weather_station.items"
-ssh -F .ssh/config server-deploy "sudo journalctl -u openhab -n 20 --no-pager | grep -i refresh"
+ssh -F .ssh/ssh_config server-deploy "ls -la /etc/openhab/items/weather_station.items"
+ssh -F .ssh/ssh_config server-deploy "sudo journalctl -u openhab -n 20 --no-pager | grep -i refresh"
 ```
 
 **When to add `--restart-openhab`**: Changes to `services/*.cfg` (influxdb, jdbc, runtime), hot-reload did not apply, or troubleshooting config load errors.
@@ -76,7 +76,7 @@ ssh -F .ssh/config server-deploy "sudo journalctl -u openhab -n 20 --no-pager | 
 ```powershell
 .\venv\Scripts\Activate.ps1
 python server/deploy_openhab.py
-ssh -F .ssh/config server-deploy "sudo systemctl is-active openhab weather-station"
+ssh -F .ssh/ssh_config server-deploy "sudo systemctl is-active openhab weather-station"
 ```
 
 ### Preview Deployment
@@ -111,9 +111,9 @@ python server/deploy_openhab.py --dry-run
 
 **Commands Executed**:
 ```powershell
-ssh -F .ssh/config server-deploy "sudo systemctl is-active openhab weather-station"
-ssh -F .ssh/config server-deploy "sudo systemctl status openhab"
-ssh -F .ssh/config server-deploy "sudo systemctl status weather-station"
+ssh -F .ssh/ssh_config server-deploy "sudo systemctl is-active openhab weather-station"
+ssh -F .ssh/ssh_config server-deploy "sudo systemctl status openhab"
+ssh -F .ssh/ssh_config server-deploy "sudo systemctl status weather-station"
 ```
 
 ### View Recent Logs
@@ -131,13 +131,13 @@ ssh -F .ssh/config server-deploy "sudo systemctl status weather-station"
 **Commands Executed**:
 ```powershell
 # For receiver logs
-ssh -F .ssh/config server-deploy "sudo journalctl -u weather-station -n 50 --no-pager"
+ssh -F .ssh/ssh_config server-deploy "sudo journalctl -u weather-station -n 50 --no-pager"
 
 # For OpenHAB logs
-ssh -F .ssh/config server-deploy "sudo journalctl -u openhab -n 50 --no-pager"
+ssh -F .ssh/ssh_config server-deploy "sudo journalctl -u openhab -n 50 --no-pager"
 
 # For errors
-ssh -F .ssh/config server-deploy "sudo journalctl -u weather-station --since '1 hour ago' | grep -i error"
+ssh -F .ssh/ssh_config server-deploy "sudo journalctl -u weather-station --since '1 hour ago' | grep -i error"
 ```
 
 ### Debug Service Not Starting
@@ -155,9 +155,9 @@ ssh -F .ssh/config server-deploy "sudo journalctl -u weather-station --since '1 
 
 **Commands Executed**:
 ```powershell
-ssh -F .ssh/config server-deploy "sudo systemctl status weather-station"
-ssh -F .ssh/config server-deploy "sudo journalctl -u weather-station -n 100 --no-pager"
-ssh -F .ssh/config server-deploy "cd ~/weather_station/server/src && .venv/bin/python -c 'import pyrf24; print(\"OK\")'"
+ssh -F .ssh/ssh_config server-deploy "sudo systemctl status weather-station"
+ssh -F .ssh/ssh_config server-deploy "sudo journalctl -u weather-station -n 100 --no-pager"
+ssh -F .ssh/ssh_config server-deploy "cd ~/weather_station/server/src && .venv/bin/python -c 'import pyrf24; print(\"OK\")'"
 ```
 
 ### Debug OpenHAB Not Receiving Data
@@ -175,9 +175,9 @@ ssh -F .ssh/config server-deploy "cd ~/weather_station/server/src && .venv/bin/p
 
 **Commands Executed**:
 ```powershell
-ssh -F .ssh/config server-deploy "sudo systemctl is-active weather-station"
-ssh -F .ssh/config server-deploy "sudo journalctl -u weather-station --since '10 minutes ago' | grep -i error"
-ssh -F .ssh/config server-deploy "curl -X PUT http://localhost:8080/rest/items/WeatherStation_Temperature/state -H 'Content-Type: text/plain' -d '25.5'"
+ssh -F .ssh/ssh_config server-deploy "sudo systemctl is-active weather-station"
+ssh -F .ssh/ssh_config server-deploy "sudo journalctl -u weather-station --since '10 minutes ago' | grep -i error"
+ssh -F .ssh/ssh_config server-deploy "curl -X PUT http://localhost:8080/rest/items/WeatherStation_Temperature/state -H 'Content-Type: text/plain' -d '25.5'"
 ```
 
 ## Arduino Workflows
@@ -266,9 +266,9 @@ arduino-cli upload -p COM4 --fqbn arduino:avr:nano client/main
 
 **Commands Executed**:
 ```powershell
-ssh -F .ssh/config server-deploy "ls -la /etc/openhab/items/weather_station.items"
-ssh -F .ssh/config server-deploy "ls -la ~/weather_station/server/src/receiver.py"
-ssh -F .ssh/config server-deploy "sudo systemctl is-active openhab weather-station"
+ssh -F .ssh/ssh_config server-deploy "ls -la /etc/openhab/items/weather_station.items"
+ssh -F .ssh/ssh_config server-deploy "ls -la ~/weather_station/server/src/receiver.py"
+ssh -F .ssh/ssh_config server-deploy "sudo systemctl is-active openhab weather-station"
 ```
 
 ### Verify OpenHAB Configuration
@@ -285,8 +285,8 @@ ssh -F .ssh/config server-deploy "sudo systemctl is-active openhab weather-stati
 
 **Commands Executed**:
 ```powershell
-ssh -F .ssh/config server-deploy "curl -s http://localhost:8080/rest/items | grep WeatherStation_Temperature"
-ssh -F .ssh/config server-deploy "sudo journalctl -u openhab --since '5 minutes ago' | grep -i error"
+ssh -F .ssh/ssh_config server-deploy "curl -s http://localhost:8080/rest/items | grep WeatherStation_Temperature"
+ssh -F .ssh/ssh_config server-deploy "sudo journalctl -u openhab --since '5 minutes ago' | grep -i error"
 ```
 
 ## Troubleshooting Workflows
@@ -304,8 +304,8 @@ ssh -F .ssh/config server-deploy "sudo journalctl -u openhab --since '5 minutes 
 
 **Commands Executed**:
 ```powershell
-ssh -F .ssh/config server-deploy "sudo systemctl restart weather-station"
-ssh -F .ssh/config server-deploy "sleep 2 && sudo systemctl is-active weather-station"
+ssh -F .ssh/ssh_config server-deploy "sudo systemctl restart weather-station"
+ssh -F .ssh/ssh_config server-deploy "sleep 2 && sudo systemctl is-active weather-station"
 ```
 
 ### Find Errors in Logs
@@ -321,8 +321,8 @@ ssh -F .ssh/config server-deploy "sleep 2 && sudo systemctl is-active weather-st
 
 **Commands Executed**:
 ```powershell
-ssh -F .ssh/config server-deploy "sudo journalctl -u weather-station --since '1 hour ago' | grep -i error"
-ssh -F .ssh/config server-deploy "sudo journalctl -u openhab --since '1 hour ago' | grep -i error"
+ssh -F .ssh/ssh_config server-deploy "sudo journalctl -u weather-station --since '1 hour ago' | grep -i error"
+ssh -F .ssh/ssh_config server-deploy "sudo journalctl -u openhab --since '1 hour ago' | grep -i error"
 ```
 
 ### Check File Permissions
@@ -338,8 +338,8 @@ ssh -F .ssh/config server-deploy "sudo journalctl -u openhab --since '1 hour ago
 
 **Commands Executed**:
 ```powershell
-ssh -F .ssh/config server-deploy "ls -la /etc/openhab/items/weather_station.items"
-ssh -F .ssh/config server-deploy "sudo -u openhab test -r /etc/openhab/items/weather_station.items && echo 'Readable' || echo 'Not readable'"
+ssh -F .ssh/ssh_config server-deploy "ls -la /etc/openhab/items/weather_station.items"
+ssh -F .ssh/ssh_config server-deploy "sudo -u openhab test -r /etc/openhab/items/weather_station.items && echo 'Readable' || echo 'Not readable'"
 ```
 
 ## Multi-Step Workflows
@@ -360,8 +360,8 @@ ssh -F .ssh/config server-deploy "sudo -u openhab test -r /etc/openhab/items/wea
 ```powershell
 .\venv\Scripts\Activate.ps1
 python server/deploy_openhab.py --skip-openhab
-ssh -F .ssh/config server-deploy "sudo systemctl status weather-station"
-ssh -F .ssh/config server-deploy "sudo journalctl -u weather-station -n 20 --no-pager"
+ssh -F .ssh/ssh_config server-deploy "sudo systemctl status weather-station"
+ssh -F .ssh/ssh_config server-deploy "sudo journalctl -u weather-station -n 20 --no-pager"
 ```
 
 ### Initial Setup Verification
@@ -378,10 +378,10 @@ ssh -F .ssh/config server-deploy "sudo journalctl -u weather-station -n 20 --no-
 
 **Commands Executed**:
 ```powershell
-ssh -F .ssh/config server-deploy "whoami"
-ssh -F .ssh/config server-deploy "sudo systemctl is-active openhab weather-station"
-ssh -F .ssh/config server-deploy "ls -la /etc/openhab/items/weather_station.items"
-ssh -F .ssh/config server-deploy "curl -s http://localhost:8080/rest/items | grep WeatherStation"
+ssh -F .ssh/ssh_config server-deploy "whoami"
+ssh -F .ssh/ssh_config server-deploy "sudo systemctl is-active openhab weather-station"
+ssh -F .ssh/ssh_config server-deploy "ls -la /etc/openhab/items/weather_station.items"
+ssh -F .ssh/ssh_config server-deploy "curl -s http://localhost:8080/rest/items | grep WeatherStation"
 ```
 
 ## Context-Aware Workflows
@@ -402,7 +402,7 @@ ssh -F .ssh/config server-deploy "curl -s http://localhost:8080/rest/items | gre
 
 4. **SSH Configuration**:
    - Use `server-deploy` host for deployments
-   - Use `-F .ssh/config` flag for SSH commands
+   - Use `-F .ssh/ssh_config` flag for SSH commands
 
 5. **Virtual Environment**:
    - Always activate before Python commands: `.\venv\Scripts\Activate.ps1`
@@ -435,7 +435,7 @@ When the agent encounters errors, it should:
 2. Executes: `.\venv\Scripts\Activate.ps1`
 3. Executes: `python server/deploy_openhab.py --skip-openhab`
 4. "Deployment complete. Let me verify the service is running."
-5. Executes: `ssh -F .ssh/config server-deploy "sudo systemctl status weather-station"`
+5. Executes: `ssh -F .ssh/ssh_config server-deploy "sudo systemctl status weather-station"`
 6. Reports status to user
 
 ### Example 2: User reports service not working
@@ -444,8 +444,8 @@ When the agent encounters errors, it should:
 
 **Agent Response**:
 1. "Let me check the service status and recent logs to diagnose the issue."
-2. Executes: `ssh -F .ssh/config server-deploy "sudo systemctl status weather-station"`
-3. Executes: `ssh -F .ssh/config server-deploy "sudo journalctl -u weather-station -n 50 --no-pager"`
+2. Executes: `ssh -F .ssh/ssh_config server-deploy "sudo systemctl status weather-station"`
+3. Executes: `ssh -F .ssh/ssh_config server-deploy "sudo journalctl -u weather-station -n 50 --no-pager"`
 4. Analyzes output and suggests fixes
 5. May suggest: "I found [error]. Let me try [fix]. See `server/DEBUGGING.md` for more troubleshooting steps."
 

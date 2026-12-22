@@ -31,7 +31,7 @@ Use when: User wants to deploy receiver.py changes, update receiver application,
 
 **Verification**:
 ```powershell
-ssh -F .ssh/config server-deploy "sudo systemctl status weather-station"
+ssh -F .ssh/ssh_config server-deploy "sudo systemctl status weather-station"
 ```
 
 ### Deploy OpenHAB Configuration Only
@@ -49,8 +49,8 @@ python server/deploy_openhab.py --skip-receiver --restart-openhab
 
 **Verification**:
 ```powershell
-ssh -F .ssh/config server-deploy "ls -la /etc/openhab/items/weather_station.items"
-ssh -F .ssh/config server-deploy "sudo journalctl -u openhab -n 20 --no-pager | grep -i refresh"
+ssh -F .ssh/ssh_config server-deploy "ls -la /etc/openhab/items/weather_station.items"
+ssh -F .ssh/ssh_config server-deploy "sudo journalctl -u openhab -n 20 --no-pager | grep -i refresh"
 ```
 
 ### Full Deployment
@@ -61,7 +61,7 @@ Use when: User wants to deploy everything, deploy both OpenHAB config and receiv
 
 **Verification**:
 ```powershell
-ssh -F .ssh/config server-deploy "sudo systemctl is-active openhab weather-station"
+ssh -F .ssh/ssh_config server-deploy "sudo systemctl is-active openhab weather-station"
 ```
 
 ### Preview Deployment (Dry Run)
@@ -102,7 +102,7 @@ Config-only deploys (`--skip-receiver`) skip OpenHAB restart by default. Use `--
 
 **SSH Configuration**:
 - Use `server-deploy` host for deployments
-- Use `-F .ssh/config` flag for SSH commands
+- Use `-F .ssh/ssh_config` flag for SSH commands
 
 **File Paths**:
 - Local: `server/src/receiver.py`, `server/config/openhab_config/`
@@ -112,7 +112,7 @@ Config-only deploys (`--skip-receiver`) skip OpenHAB restart by default. Use `--
 
 When deployment fails:
 1. Show the error message clearly
-2. Check SSH connectivity: `ssh -F .ssh/config server-deploy "whoami"`
+2. Check SSH connectivity: `ssh -F .ssh/ssh_config server-deploy "whoami"`
 3. Verify service status
 4. Reference `server/DEPLOYMENT.md` for detailed troubleshooting
 5. Check logs if services fail to start

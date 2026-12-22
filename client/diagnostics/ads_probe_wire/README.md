@@ -71,14 +71,9 @@ uint8_t raw = Wire.read();   // 0–255
 
 I²C reads use **repeated-start** for ADS1115 paths (same pattern as `chip_id.ino`). PCF8591 uses **stop-then-read** after the control byte.
 
-## Still to do in production
+## Production sketch
 
-`client/main/main.ino` still uses `Adafruit_ADS1X15`. That driver **will not work** with a PCF8591. To restore light / UV / battery / current telemetry:
-
-- Replace the ADS1115 driver with a small PCF8591 `Wire` helper, or
-- Replace the module with a genuine ADS1115 breakout.
-
-Until then, expect `ads.begin()` failures or bogus 16-bit values in the main sketch.
+`client/main/main.ino` uses `client/main/i2c_adc.h`, which detects an ADS1115 or PCF8591 at 0x48 at startup and handles both. It no longer depends on `Adafruit_ADS1X15`.
 
 ## Related sketches
 

@@ -289,10 +289,10 @@ For additional background, see the **Running as a Service** section in `server/R
 
 ## Step 8: Update SSH Config
 
-Update your local SSH configuration file (`.ssh/config`) to use the new deployment user:
+Update your local SSH configuration file (`.ssh/ssh_config`) to use the new deployment user:
 
 ```bash
-# Edit .ssh/config
+# Edit .ssh/ssh_config
 ```
 
 Change the `User` line to:
@@ -310,7 +310,7 @@ Host openhab
 Test SSH connection to the server:
 
 ```bash
-ssh -F .ssh/config openhab
+ssh -F .ssh/ssh_config openhab
 ```
 
 You should be able to connect without a password prompt.
@@ -319,10 +319,10 @@ Test file deployment permissions:
 
 ```bash
 # Test config directory permissions
-ssh -F .ssh/config openhab "touch /etc/openhab/items/test.txt && rm /etc/openhab/items/test.txt"
+ssh -F .ssh/ssh_config openhab "touch /etc/openhab/items/test.txt && rm /etc/openhab/items/test.txt"
 
 # Test jsondb directory permissions (for UI components)
-ssh -F .ssh/config openhab "touch /var/lib/openhab/jsondb/test.txt && rm /var/lib/openhab/jsondb/test.txt"
+ssh -F .ssh/ssh_config openhab "touch /var/lib/openhab/jsondb/test.txt && rm /var/lib/openhab/jsondb/test.txt"
 ```
 
 If both commands succeed, file permissions are correct.
@@ -330,10 +330,10 @@ If both commands succeed, file permissions are correct.
 Test service restart permission:
 
 ```bash
-ssh -F .ssh/config openhab "sudo systemctl restart openhab"
+ssh -F .ssh/ssh_config openhab "sudo systemctl restart openhab"
 
 # If you created the weather-station service in Step 7:
-ssh -F .ssh/config openhab "sudo systemctl restart weather-station"
+ssh -F .ssh/ssh_config openhab "sudo systemctl restart weather-station"
 ```
 
 These should execute without prompting for a password (assuming the corresponding services exist).
@@ -472,12 +472,12 @@ If service restart fails:
 2. Test sudo access:
 
    ```bash
-   ssh -F .ssh/config openhab "sudo -n systemctl restart openhab"
-   ssh -F .ssh/config openhab "sudo -n systemctl is-active openhab"
-   ssh -F .ssh/config openhab "sudo -n systemctl status openhab"
+   ssh -F .ssh/ssh_config openhab "sudo -n systemctl restart openhab"
+   ssh -F .ssh/ssh_config openhab "sudo -n systemctl is-active openhab"
+   ssh -F .ssh/ssh_config openhab "sudo -n systemctl status openhab"
 
    # If you created the weather-station service in Step 7:
-   ssh -F .ssh/config openhab "sudo -n systemctl restart weather-station"
+   ssh -F .ssh/ssh_config openhab "sudo -n systemctl restart weather-station"
    ```
 
    The `-n` flag tests passwordless sudo.
@@ -520,7 +520,7 @@ If OpenHAB fails to restart or experiences `BundleException` timeouts:
 
    If you see these errors, OpenHAB was restarted too quickly. Wait longer between deployments.
 
-5. **See `server/DEPLOYMENT_RESTART_FIX.md`** for detailed information about restart issues and solutions.
+5. **See `server/DEPLOYMENT.md`** for how the deploy script handles OpenHAB restarts.
 
 ### Weather Station Service Not Found
 

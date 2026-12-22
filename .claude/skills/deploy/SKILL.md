@@ -7,7 +7,7 @@ description: Deploy weather station server code and OpenHAB config to the Raspbe
 
 ## Virtual Environment
 
-The venv is a Windows Python venv at `venv/Scripts/`. In WSL, invoke it directly via the `.exe`:
+The venv is a Windows Python venv at `venv/Scripts/`. On Windows (PowerShell or Git Bash), run `venv/Scripts/python.exe server/deploy_openhab.py` from the project root. In WSL, invoke it directly via the `.exe`:
 
 ```bash
 /mnt/f/Projects/weather_station/venv/Scripts/python.exe server/deploy_openhab.py
@@ -38,12 +38,12 @@ cd /mnt/f/Projects/weather_station
 | Deploy without restarting services | `python.exe server/deploy_openhab.py --no-restart` |
 | Include config.json (careful — overwrites remote) | `python.exe server/deploy_openhab.py --receiver_config` |
 
-Where `python.exe` = `/mnt/f/Projects/weather_station/venv/Scripts/python.exe`. SSH host alias for all operations: `server-deploy` (defined in `.ssh/config`).
+Where `python.exe` = `/mnt/f/Projects/weather_station/venv/Scripts/python.exe`. SSH host alias for all operations: `server-deploy` (defined in `.ssh/ssh_config`).
 
 ## Post-Deploy Verification
 
 ```bash
-ssh -F /mnt/f/Projects/weather_station/.ssh/config server-deploy \
+ssh -F /mnt/f/Projects/weather_station/.ssh/ssh_config server-deploy \
   "sudo systemctl is-active openhab weather-station"
 ```
 

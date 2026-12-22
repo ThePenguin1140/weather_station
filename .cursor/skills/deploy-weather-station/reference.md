@@ -16,7 +16,7 @@
 
 ### SSH Configuration
 - Use `server-deploy` host for deployments
-- Use `-F .ssh/config` flag for SSH commands
+- Use `-F .ssh/ssh_config` flag for SSH commands
 
 ### Virtual Environment
 - Always activate before Python commands: `.\venv\Scripts\Activate.ps1`
@@ -36,7 +36,7 @@
 2. Executes: `.\venv\Scripts\Activate.ps1`
 3. Executes: `python server/deploy_openhab.py --skip-openhab`
 4. "Deployment complete. Let me verify the service is running."
-5. Executes: `ssh -F .ssh/config server-deploy "sudo systemctl status weather-station"`
+5. Executes: `ssh -F .ssh/ssh_config server-deploy "sudo systemctl status weather-station"`
 6. Reports status to user
 
 ### Example 2: Deploy OpenHAB Config
@@ -47,7 +47,7 @@
 2. Executes: `.\venv\Scripts\Activate.ps1`
 3. Executes: `python server/deploy_openhab.py --skip-receiver`
 4. "Deployment complete. OpenHAB was not restarted — changes hot-reload via file watcher."
-5. Executes: `ssh -F .ssh/config server-deploy "ls -la /etc/openhab/items/weather_station.items"`
+5. Executes: `ssh -F .ssh/ssh_config server-deploy "ls -la /etc/openhab/items/weather_station.items"`
 6. Reports results to user
 
 If changes do not appear, redeploy with `--restart-openhab`.
@@ -60,5 +60,5 @@ If changes do not appear, redeploy with `--restart-openhab`.
 2. Executes: `.\venv\Scripts\Activate.ps1`
 3. Executes: `python server/deploy_openhab.py`
 4. "Deployment complete. Let me verify both services are running."
-5. Executes: `ssh -F .ssh/config server-deploy "sudo systemctl is-active openhab weather-station"`
+5. Executes: `ssh -F .ssh/ssh_config server-deploy "sudo systemctl is-active openhab weather-station"`
 6. Reports status to user
