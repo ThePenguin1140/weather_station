@@ -23,7 +23,7 @@ ITEMS = [
     ("light", "WeatherStation_Light", "counts", 0, 65535),
     ("uv", "WeatherStation_UV", "counts", 0, 65535),
     ("voltage", "WeatherStation_Voltage", "V", 0, 20),
-    ("current", "WeatherStation_Current", "mA", 0, 5000),
+    ("current", "WeatherStation_Current", "mA", -5000, 5000),
     ("power", "WeatherStation_Power", "W", 0, 100),
 ]
 

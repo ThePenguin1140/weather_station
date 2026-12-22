@@ -82,6 +82,10 @@
 #define MAX_RETRIES 3
 #define ONE_SECOND 1000  // milliseconds
 
+// Give up on an I2C transfer after this long and reset the bus (µs). Without
+// it, Wire waits forever if a sensor holds the bus.
+#define I2C_TIMEOUT_US 25000UL
+
 volatile uint8_t wdt_count = 0;
 
 ISR(WDT_vect) {
@@ -117,7 +121,13 @@ bool as5600Initialized = false;
 bool adcInitialized = false;
 bool soilTempInitialized = false;
 
+uint8_t packetSequence = 0;
+
 void setup() {
+  // A watchdog reset leaves the watchdog running, so turn it off first.
+  MCUSR = 0;
+  wdt_disable();
+
   // Run at full 16 MHz — a CLKPR prescaler breaks OneWire timing (every
   // delayMicroseconds() in OneWire is calibrated against compile-time F_CPU,
   // so a /4 prescaler makes every reset/read/write slot 4× too long and
@@ -143,9 +153,8 @@ void setup() {
   if (!radio.begin()) {
     DEBUG_PRINTLN(F("NRF24L01 initialization failed!"));
     blinkLED(10);  // Fast blink indicates error
-    while (1) {
-      delay(ONE_SECOND);
-    }
+    wdt_enable(WDTO_8S);
+    while (1) {}  // Watchdog resets the board in 8 s and setup() tries again
   }
 
   radio.openWritingPipe(address);   // Set the address for transmission
@@ -163,88 +172,25 @@ void setup() {
   DEBUG_PRINT(F("Channel: "));
   DEBUG_PRINTLN(radio.getChannel());
 
-  delay(ONE_SECOND);
+  // From here until sleep, a hang of more than 8 s resets the board.
+  // NOTE: needs a bootloader that handles watchdog resets (Optiboot, 115200
+  // baud). The old 57600-baud Nano bootloader gets stuck in a reset loop.
+  wdt_enable(WDTO_8S);
 
-  DEBUG_PRINTLN(F("Starting BME280 initialization..."));
+  // begin() allocates on every call and never frees, so call it only once.
+  // It sets up the driver even if the sensor doesn't answer yet.
+  Wire.begin();
+  Wire.setWireTimeout(I2C_TIMEOUT_US, true);
+  as5600.begin(AS5600_ADDRESS);
 
-  // Initialize BME280
-  if (!bme.begin(BME280_ADDRESS)) {
-    DEBUG_PRINTLN(F("BME280 initialization failed! Check wiring and I2C address."));
+  initSensors();
+  if (!bmeInitialized || !as5600Initialized || !adcInitialized || !soilTempInitialized) {
     blinkLED(5);  // Medium blink indicates sensor error
-    bmeInitialized = false;
-  } else {
-    DEBUG_PRINTLN(F("BME280 initialized successfully"));
-    bmeInitialized = true;
-    // Configure BME280 for weather monitoring
-    // MODE_FORCED: sensor takes one measurement then returns to sleep,
-    // saving ~633 µA vs MODE_NORMAL which samples continuously at 500ms intervals.
-    // Call bme.takeForcedMeasurement() before each read in readSensors().
-    bme.setSampling(Adafruit_BME280::MODE_FORCED,      // Operating Mode
-                    Adafruit_BME280::SAMPLING_X2,      // Temperature oversampling
-                    Adafruit_BME280::SAMPLING_X16,     // Pressure oversampling
-                    Adafruit_BME280::SAMPLING_X1,      // Humidity oversampling
-                    Adafruit_BME280::FILTER_X16,       // Filtering
-                    Adafruit_BME280::STANDBY_MS_500);  // Standby time (unused in FORCED mode)
   }
-
-  delay(ONE_SECOND);
-
-  DEBUG_PRINTLN(F("Starting AS5600 initialization..."));
-
-  // Initialize AS5600 (Wind Direction)
-  if (!as5600.begin(AS5600_ADDRESS)) {
-    DEBUG_PRINTLN(F("AS5600 initialization failed! Check wiring."));
-    blinkLED(5);  // Medium blink indicates sensor error
-    as5600Initialized = false;
-  } else {
-    DEBUG_PRINTLN(F("AS5600 initialized successfully"));
-    as5600Initialized = true;
-    // Set LPM3: 100ms polling, 1.5mA vs 6.5mA in normal mode.
-    // 100ms update rate is more than sufficient for wind direction at 5-min intervals.
-    as5600.setPowerMode(AS5600_POWER_MODE_LPM3);
-    // Check if magnet is detected
-    if (!as5600.isMagnetDetected()) {
-      DEBUG_PRINTLN(F("Warning: AS5600 magnet not detected!"));
-    }
+  if (as5600Initialized && !as5600.isMagnetDetected()) {
+    DEBUG_PRINTLN(F("Warning: AS5600 magnet not detected!"));
   }
-
-  delay(ONE_SECOND);
-
-  DEBUG_PRINTLN(F("Starting I2C ADC initialization..."));
-
-  // Auto-detect ADS1115 vs PCF8591 (see diagnostics/ads_probe_wire/README.md)
-  if (!adcBegin(ADC_I2C_ADDRESS)) {
-    DEBUG_PRINTLN(F("I2C ADC initialization failed! Check wiring and I2C address."));
-    blinkLED(5);  // Medium blink indicates sensor error
-    adcInitialized = false;
-  } else {
-    adcInitialized = true;
-    if (adcChipType() == ADC_ADS1115) {
-      DEBUG_PRINTLN(F("I2C ADC: ADS1115"));
-    } else {
-      DEBUG_PRINTLN(F("I2C ADC: PCF8591 (8-bit clone)"));
-    }
-  }
-
-  delay(ONE_SECOND);
-
-  DEBUG_PRINTLN(F("Starting DS18B20 initialization..."));
-
-  // Initialize DS18B20 soil temperature sensor (1-Wire)
-  soilTempSensor.begin();
-  if (soilTempSensor.getDeviceCount() == 0) {
-    DEBUG_PRINTLN(F("DS18B20 not found on 1-Wire bus! Check wiring and pullup."));
-    blinkLED(5);  // Medium blink indicates sensor error
-    soilTempInitialized = false;
-  } else {
-    DEBUG_PRINTLN(F("DS18B20 initialized successfully"));
-    soilTempInitialized = true;
-    // Blocking conversion: requestTemperatures() waits for the sensor, which
-    // is fine since the MCU sleeps between transmissions anyway.
-    soilTempSensor.setWaitForConversion(true);
-  }
-
-  delay(ONE_SECOND);
+  wdt_reset();
 
   // Initialize Wind Speed analog pin
   pinMode(WIND_SPEED_PIN, INPUT);
@@ -264,34 +210,66 @@ void sensorPowerOff() {
   digitalWrite(POWER_SWITCH_JP2_PIN, LOW);
 }
 
-// I2C peripherals lose their config when the switched rails drop, so re-arm
-// MODE_FORCED / LPM3 after each wake. The Wire-based ADC needs no re-init
-// (PCF8591 is stateless; ADS1115 config is written per read). Sensors that
-// failed their initial setup() probe are skipped — same policy as readSensors().
-void reinitSwitchedSensors() {
+static bool i2cResponds(uint8_t addr) {
+  Wire.beginTransmission(addr);
+  return Wire.endTransmission() == 0;
+}
+
+// Runs at boot and after every wake. The sensors lose their config when the
+// switched rails drop, and checking all of them each time means one that was
+// unplugged at boot is picked up again as soon as it answers.
+void initSensors() {
+  Wire.begin();
+  Wire.setWireTimeout(I2C_TIMEOUT_US, true);
+
+  bmeInitialized = bme.begin(BME280_ADDRESS);
   if (bmeInitialized) {
-    bme.begin(BME280_ADDRESS);
+    // MODE_FORCED: one measurement per takeForcedMeasurement(), then sleep.
     bme.setSampling(Adafruit_BME280::MODE_FORCED,
-                    Adafruit_BME280::SAMPLING_X2,
-                    Adafruit_BME280::SAMPLING_X16,
-                    Adafruit_BME280::SAMPLING_X1,
+                    Adafruit_BME280::SAMPLING_X2,      // Temperature
+                    Adafruit_BME280::SAMPLING_X16,     // Pressure
+                    Adafruit_BME280::SAMPLING_X1,      // Humidity
                     Adafruit_BME280::FILTER_X16,
-                    Adafruit_BME280::STANDBY_MS_500);
+                    Adafruit_BME280::STANDBY_MS_500);  // Unused in forced mode
+  } else {
+    DEBUG_PRINTLN(F("BME280 not responding"));
   }
+  wdt_reset();
+
+  as5600Initialized = i2cResponds(AS5600_ADDRESS);
   if (as5600Initialized) {
-    as5600.begin(AS5600_ADDRESS);
+    // LPM3: 100 ms polling, 1.5 mA vs 6.5 mA in normal mode.
     as5600.setPowerMode(AS5600_POWER_MODE_LPM3);
+  } else {
+    DEBUG_PRINTLN(F("AS5600 not responding"));
   }
-  if (soilTempInitialized) {
-    soilTempSensor.begin();
+
+  // Keep a chip type once known: an ADS1115 is only recognisable by its
+  // power-up register value, so probing it again later could misidentify it.
+  adcInitialized = adcChipType() != ADC_NONE || adcBegin(ADC_I2C_ADDRESS);
+  if (!adcInitialized) {
+    DEBUG_PRINTLN(F("I2C ADC not responding"));
   }
+  wdt_reset();
+
+  soilTempSensor.begin();
+  soilTempSensor.setWaitForConversion(true);
+  soilTempInitialized = soilTempSensor.getDeviceCount() > 0;
+  if (!soilTempInitialized) {
+    DEBUG_PRINTLN(F("DS18B20 not found on 1-Wire bus"));
+  }
+  wdt_reset();
 }
 
 void sleepWatchdog(uint8_t cycles) {
   // Configure WDT: interrupt mode only, 8-second timeout
+  // Interrupts off: the second write must follow the first within 4 cycles.
+  cli();
+  wdt_reset();
   MCUSR &= ~(1 << WDRF);
   WDTCSR |= (1 << WDCE) | (1 << WDE);
   WDTCSR = (1 << WDIE) | (1 << WDP3) | (1 << WDP0);  // 8s, interrupt only (no reset)
+  sei();
 
   set_sleep_mode(SLEEP_MODE_PWR_DOWN);
   sleep_enable();
@@ -307,87 +285,98 @@ void sleepWatchdog(uint8_t cycles) {
 }
 
 void loop() {
+  wdt_enable(WDTO_8S);  // Reset the board if anything below hangs
   sensorPowerOn();
-  reinitSwitchedSensors();
+  initSensors();
   SensorData data = readSensors();
   transmitData(data);
   sensorPowerOff();
   sleepWatchdog(SLEEP_CYCLES);
 }
 
+// The library's getRawAngle() can't report a failed read, so read the register
+// directly (0x0C/0x0D, 12 bits).
+static bool readRawAngle(uint16_t& raw) {
+  Wire.beginTransmission(AS5600_ADDRESS);
+  Wire.write(0x0C);
+  if (Wire.endTransmission(false) != 0) return false;
+  if (Wire.requestFrom((uint8_t)AS5600_ADDRESS, (uint8_t)2) != 2) return false;
+  uint8_t hi = Wire.read();
+  uint8_t lo = Wire.read();
+  raw = (((uint16_t)hi << 8) | lo) & 0x0FFF;
+  return true;
+}
+
 SensorData readSensors() {
   SensorData data;
+  data.status = STATUS_PRESENT;
+  data.sequence = packetSequence++;
 
-  // Read BME280 sensor
-  if (bmeInitialized) {
-    bme.takeForcedMeasurement();  // Trigger one measurement; sensor sleeps again after
-    data.temperature = (int32_t)round(
-      bme.readTemperature() * 100);
-
-    data.pressure = (uint32_t)constrain(
-      bme.readPressure(),
-      0,
-      200000);
-    data.humidity = (uint16_t)constrain(
-      bme.readHumidity(),
-      0,
-      100);
+  // Read BME280 sensor. A failed read comes back as NaN.
+  float temperature = NAN, pressure = NAN, humidity = NAN;
+  if (bmeInitialized && bme.takeForcedMeasurement()) {
+    temperature = bme.readTemperature();
+    pressure = bme.readPressure();
+    humidity = bme.readHumidity();
+  }
+  if (!isnan(temperature) && !isnan(pressure) && !isnan(humidity) && i2cResponds(BME280_ADDRESS)) {
+    data.temperature = (int32_t)round(temperature * 100);
+    data.pressure = (uint32_t)constrain(pressure, 0, 200000);
+    data.humidity = (uint16_t)constrain(humidity, 0, 100);
+    data.status |= STATUS_BME280;
   } else {
-    // Set error values if sensor not available
-    data.temperature = -999;
+    data.temperature = ERROR_TEMPERATURE;
     data.pressure = 0;
-    data.humidity = 0;
+    data.humidity = ERROR_HUMIDITY;
     DEBUG_PRINTLN(F("Warning: BME280 read failed"));
   }
+  wdt_reset();
 
   // Read AS5600 (Wind Direction)
-  if (as5600Initialized) {
-    // Apply calibration offset to raw angle
-    int rawAngle = as5600.getRawAngle();
-    int calibratedRaw = ((rawAngle + WIND_DIRECTION_OFFSET) % 4096 + 4096) % 4096;
+  uint16_t rawAngle = 0;
+  if (as5600Initialized && readRawAngle(rawAngle)) {
+    int calibratedRaw = (((int)rawAngle + WIND_DIRECTION_OFFSET) % 4096 + 4096) % 4096;
     // Convert to degrees (0-360) and round to nearest whole degree
     float degrees = (calibratedRaw / 4096.0) * 360.0;
     data.windDirection = (uint16_t)round(degrees) % 360;  // Wind direction in degrees, 0-359
+    data.status |= STATUS_AS5600;
   } else {
-    // Set error value if sensor not available
     data.windDirection = 0;
     DEBUG_PRINTLN(F("Warning: AS5600 read failed"));
   }
 
   // Read DS18B20 (Soil Temperature, 1-Wire)
+  data.soilTemperature = ERROR_TEMPERATURE;
   if (soilTempInitialized) {
     soilTempSensor.requestTemperatures();  // Trigger + wait for conversion
     float soilTempC = soilTempSensor.getTempCByIndex(0);
-    if (soilTempC == DEVICE_DISCONNECTED_C) {
-      data.soilTemperature = -99900;  // Error sentinel (-999.00 °C)
-      DEBUG_PRINTLN(F("Warning: DS18B20 read failed (disconnected)"));
-    } else {
+    if (soilTempC != DEVICE_DISCONNECTED_C) {
       data.soilTemperature = (int32_t)round(soilTempC * 100);
+      data.status |= STATUS_DS18B20;
     }
-  } else {
-    data.soilTemperature = -99900;  // Error sentinel (-999.00 °C)
-    DEBUG_PRINTLN(F("Warning: DS18B20 not initialized"));
   }
+  if (!(data.status & STATUS_DS18B20)) {
+    DEBUG_PRINTLN(F("Warning: DS18B20 read failed"));
+  }
+  wdt_reset();
 
   // Read Soil Moisture (native analog pin) - raw ADC value (0-1023)
   data.soilMoisture = (uint16_t)analogRead(SOIL_MOISTURE_PIN);
 
   // Read I2C ADC channels (light, UV, solar battery voltage, current shunt)
-  if (adcInitialized) {
-    if (!adcReadSensors(data.light, data.uv, data.voltage, data.current, CURRENT_SHUNT_R8)) {
-      data.light = 0;
-      data.uv = 0;
-      data.voltage = 0;
-      data.current = 0;
-      DEBUG_PRINTLN(F("Warning: I2C ADC read failed"));
-    }
+  uint16_t light = 0, uv = 0, voltage = 0;
+  int16_t current = 0;
+  if (adcInitialized && adcReadSensors(light, uv, voltage, current, CURRENT_SHUNT_R8)) {
+    data.status |= STATUS_ADC;
   } else {
-    data.light = 0;
-    data.uv = 0;
-    data.voltage = 0;
-    data.current = 0;
-    DEBUG_PRINTLN(F("Warning: I2C ADC not initialized"));
+    light = uv = voltage = 0;
+    current = 0;
+    DEBUG_PRINTLN(F("Warning: I2C ADC read failed"));
   }
+  data.light = light;
+  data.uv = uv;
+  data.voltage = voltage;
+  data.current = current;
 
   // Read Wind Speed (analog sensor)
   // Apply calibration offset to raw analog reading
@@ -426,7 +415,9 @@ void transmitData(SensorData data) {
     DEBUG_PRINT(F(" light="));       DEBUG_PRINT(data.light);
     DEBUG_PRINT(F(" uv="));          DEBUG_PRINT(data.uv);
     DEBUG_PRINT(F(" vcc="));         DEBUG_PRINT(data.voltage);
-    DEBUG_PRINT(F(" curr="));        DEBUG_PRINTLN(data.current);
+    DEBUG_PRINT(F(" curr="));        DEBUG_PRINT(data.current);
+    DEBUG_PRINT(F(" status=0x"));    DEBUG_PRINT(data.status, HEX);
+    DEBUG_PRINT(F(" seq="));         DEBUG_PRINTLN(data.sequence);
     blinkLED(1);
   } else {
     DEBUG_PRINTLN(F("✗ Transmission failed"));

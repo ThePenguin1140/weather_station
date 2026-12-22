@@ -65,7 +65,7 @@ See [server/README.md](server/README.md) for Raspberry Pi and OpenHAB setup inst
 
 ### Data Structure
 
-The Arduino transmits a packed binary struct (`<iIHHiiHHHHH`, 30 bytes):
+The Arduino transmits a packed binary struct (`<iIHHiiHHHHhBB`, 32 bytes):
 - `temperature` (int32, °C × 100) — BME280
 - `pressure` (uint32, Pascals) — BME280
 - `humidity` (uint16, %) — BME280
@@ -76,9 +76,11 @@ The Arduino transmits a packed binary struct (`<iIHHiiHHHHH`, 30 bytes):
 - `light` (uint16, raw counts) — ADS1115 ch0
 - `uv` (uint16, raw counts) — ADS1115 ch1
 - `voltage` (uint16, mV) — solar battery via ADS1115 ch2
-- `current` (uint16, mA) — load current via ADS1115 ch2−ch3 / R8
+- `current` (int16, mA) — load current via ADS1115 ch2−ch3 / R8; negative means it flows the other way
+- `status` (uint8) — which sensors were read OK (bits in `client/main/sensor_data.h`); the receiver skips the rest
+- `sequence` (uint8) — packet counter, so the receiver can log lost packets
 
-**Note**: JSON format is only used for serial debugging output. The actual wireless transmission uses a compact binary struct to stay within the NRF24L01 32-byte payload limit (30 of 32 bytes used). The Python receiver parses this binary format using `struct.unpack("<iIHHiiHHHHH", data_bytes)`.
+**Note**: JSON format is only used for serial debugging output. The actual wireless transmission uses a compact binary struct to stay within the NRF24L01 32-byte payload limit (all 32 bytes used). The Python receiver parses this binary format using `struct.unpack`, and still accepts the 30-byte packets sent by older firmware.
 
 ## Features
 

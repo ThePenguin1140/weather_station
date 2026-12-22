@@ -136,7 +136,7 @@ inline bool adcBegin(uint8_t addr = ADC_I2C_ADDRESS) {
 // ch0 = light, ch1 = UV, ch2 = solar battery (+), ch3 = post-shunt node.
 // current_ma = (V_ch2 - V_ch3) / shunt_ohms × 1000; PCF8591 uses software delta.
 inline bool adcReadSensors(uint16_t& light, uint16_t& uv, uint16_t& voltage_mv,
-                           uint16_t& current_ma, float shunt_ohms) {
+                           int16_t& current_ma, float shunt_ohms) {
   if (s_adcChip == ADC_NONE) {
     return false;
   }
@@ -156,7 +156,7 @@ inline bool adcReadSensors(uint16_t& light, uint16_t& uv, uint16_t& voltage_mv,
     float batteryV = adsVolts(battRaw, ADS_FS_2_3);
     voltage_mv = (uint16_t)constrain(batteryV * 1000.0f, 0.0f, 65535.0f);
     float currentA = adsVolts(shuntRaw, ADS_FS_2_3) / shunt_ohms;
-    current_ma = (uint16_t)constrain(currentA * 1000.0f, 0.0f, 65535.0f);
+    current_ma = (int16_t)constrain(currentA * 1000.0f, -32768.0f, 32767.0f);
     return true;
   }
 
@@ -171,6 +171,6 @@ inline bool adcReadSensors(uint16_t& light, uint16_t& uv, uint16_t& voltage_mv,
   voltage_mv = (uint16_t)constrain(batteryV * 1000.0f, 0.0f, 65535.0f);
   int16_t delta = (int16_t)vals[2] - (int16_t)vals[3];
   float currentA = pcfVoltsDelta(delta) / shunt_ohms;
-  current_ma = (uint16_t)constrain(currentA * 1000.0f, 0.0f, 65535.0f);
+  current_ma = (int16_t)constrain(currentA * 1000.0f, -32768.0f, 32767.0f);
   return true;
 }

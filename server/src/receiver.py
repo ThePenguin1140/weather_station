@@ -68,6 +68,8 @@ class WeatherStationReceiver:
         # Wind direction offset in degrees (for calibration)
         self.wind_direction_offset = config.get('wind_direction_offset', 0)
 
+        self.last_sequence: Optional[int] = None
+
         # OpenHAB API token for Bearer authentication
         self.openhab_api_token = config.get('openhab_api_token', '')
         # Persistent HTTP session for connection pooling to OpenHAB
@@ -118,6 +120,39 @@ class WeatherStationReceiver:
                 return data_bytes
         return None
     
+    # Status byte (byte 30) and packet counter (byte 31), see
+    # client/main/sensor_data.h. Older firmware sends neither: both bytes are 0.
+    STATUS_PRESENT = 0x80
+    STATUS_SENSORS = {
+        0x01: ("BME280", ("temp", "pressure", "humidity")),
+        0x02: ("AS5600", ("wind_direction",)),
+        0x04: ("I2C ADC", ("light", "uv", "voltage", "current")),
+        0x08: ("DS18B20", ("soil_temp",)),
+    }
+
+    def _has_status(self, data_bytes: bytes, base_size: int) -> bool:
+        return len(data_bytes) >= base_size + 2 and bool(data_bytes[base_size] & self.STATUS_PRESENT)
+
+    def _failed_sensors(self, data_bytes: bytes, base_size: int, pressure_pa: int) -> set:
+        """Return the data keys whose sensor failed, and log lost packets."""
+        failed = set()
+        if self._has_status(data_bytes, base_size):
+            status, sequence = data_bytes[base_size], data_bytes[base_size + 1]
+            for bit, (name, keys) in self.STATUS_SENSORS.items():
+                if not status & bit:
+                    logger.warning(f"{name} failed on the transmitter, skipping {', '.join(keys)}")
+                    failed.update(keys)
+            if self.last_sequence is not None and sequence != 0:
+                lost = (sequence - self.last_sequence - 1) % 256
+                if lost and sequence != self.last_sequence:
+                    logger.warning(f"{lost} packet(s) lost before sequence {sequence}")
+            self.last_sequence = sequence
+        elif pressure_pa == 0:
+            # Older firmware sends pressure 0 and -9.99 °C when the BME280 fails.
+            logger.warning("BME280 failed on the transmitter, skipping temp, pressure, humidity")
+            failed.update(("temp", "pressure", "humidity"))
+        return failed
+
     def parse_sensor_data(self, data_bytes: bytes) -> Optional[Dict[str, Any]]:
         """
         Parse compact binary sensor data struct from NRF24L01
@@ -129,9 +164,10 @@ class WeatherStationReceiver:
             Parsed sensor data dictionary or None if parsing fails
         """
         try:
-            SENSOR_DATA_FORMAT = "<iIHHiiHHHHH"
+            SENSOR_DATA_FORMAT = "<iIHHiiHHHHh"
             expected_size = struct.calcsize(SENSOR_DATA_FORMAT)
-            if len(data_bytes) != expected_size:
+            has_status = self._has_status(data_bytes, expected_size)
+            if len(data_bytes) != expected_size and not has_status:
                 # Check if payload is padded with zeros (common with NRF24L01 fixed 32-byte payload)
                 is_padded = (len(data_bytes) > expected_size and 
                             len(data_bytes) <= 32 and 
@@ -164,12 +200,14 @@ class WeatherStationReceiver:
             wind_speed = wind_speed / 100.0
             soil_temperature = soil_temperature / 100.0
 
+            failed = self._failed_sensors(data_bytes, expected_size, pressure_pa)
+
             # Apply wind direction offset and wrap around 360 degrees
             wind_direction_deg = (wind_direction_deg + self.wind_direction_offset) % 360
 
             # Validate parsed values are reasonable
             # Humidity should be 0-100%
-            if humidity < 0.0 or humidity > 100.0:
+            if "humidity" not in failed and (humidity < 0.0 or humidity > 100.0):
                 logger.error(
                     f"Invalid humidity value: {humidity}% (expected 0-100%). "
                     f"Payload hex: {data_bytes[:expected_size].hex()}"
@@ -178,13 +216,13 @@ class WeatherStationReceiver:
                 humidity = -999.0
             
             # Temperature should be reasonable (-50 to 60°C for weather station)
-            if temperature < -50.0 or temperature > 60.0:
+            if "temp" not in failed and (temperature < -50.0 or temperature > 60.0):
                 logger.warning(
                     f"Unusual temperature value: {temperature}°C (expected -50 to 60°C)"
                 )
             
             # Pressure should be reasonable (800-1100 hPa = 80000-110000 Pa)
-            if pressure_pa < 80000.0 or pressure_pa > 110000.0:
+            if "pressure" not in failed and (pressure_pa < 80000.0 or pressure_pa > 110000.0):
                 logger.warning(
                     f"Unusual pressure value: {pressure_pa}Pa (expected 80000-110000 Pa)"
                 )
@@ -207,8 +245,12 @@ class WeatherStationReceiver:
                 "light": int(light),                        # Raw ADS1115 counts (ch0)
                 "uv": int(uv),                              # Raw ADS1115 counts (ch1)
                 "voltage": round(voltage_mv / 1000.0, 3),   # Solar battery, mV → V (ch2)
-                "current": int(current_ma),                 # Load current, mA (ch2-ch3 / R8)
+                "current": int(current_ma),                 # Load current, mA (ch2-ch3 / R8), signed
             }
+
+            # Leave failed sensors out so nothing downstream records them.
+            for key in failed:
+                data.pop(key, None)
 
             return data
         except struct.error as e:
