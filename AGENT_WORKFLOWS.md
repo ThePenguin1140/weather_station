@@ -202,25 +202,25 @@ arduino-cli compile --fqbn arduino:avr:nano client/main
 
 **Natural Language Prompts**:
 - "Upload the sketch to the Arduino"
-- "Flash the Arduino Nano on COM4"
+- "Flash the Arduino Nano on COM3"
 - "Upload the code to the weather station Arduino"
 
 **Agent Actions**:
 1. Compile if needed
-2. Upload to COM4
+2. Upload to COM3
 3. Report success or errors
 
 **Commands Executed**:
 ```powershell
 arduino-cli compile --fqbn arduino:avr:nano client/main
-arduino-cli upload -p COM4 --fqbn arduino:avr:nano client/main
+arduino-cli upload -p COM3 --fqbn arduino:avr:nano client/main
 ```
 
 ### Monitor Arduino Serial Output
 
 **Natural Language Prompts**:
 - "Show me the Arduino serial output"
-- "Monitor the Arduino on COM4"
+- "Monitor the Arduino on COM3"
 - "What is the Arduino printing to serial?"
 
 **Agent Actions**:
@@ -229,7 +229,7 @@ arduino-cli upload -p COM4 --fqbn arduino:avr:nano client/main
 
 **Commands Executed**:
 ```powershell
-arduino-cli monitor -p COM4
+arduino-cli monitor -p COM3
 ```
 
 ### Complete Arduino Update Workflow
@@ -247,7 +247,7 @@ arduino-cli monitor -p COM4
 **Commands Executed**:
 ```powershell
 arduino-cli compile --fqbn arduino:avr:nano client/main
-arduino-cli upload -p COM4 --fqbn arduino:avr:nano client/main
+arduino-cli upload -p COM3 --fqbn arduino:avr:nano client/main
 ```
 
 ## Verification Workflows
@@ -408,7 +408,7 @@ ssh -F .ssh/ssh_config server-deploy "curl -s http://localhost:8080/rest/items |
    - Always activate before Python commands: `.\venv\Scripts\Activate.ps1`
 
 6. **Arduino Configuration**:
-   - Port: COM4
+   - Port: COM3
    - FQBN: arduino:avr:nano
    - Sketch: client/main
 
@@ -454,9 +454,9 @@ When the agent encounters errors, it should:
 **User**: "Upload the latest Arduino code"
 
 **Agent Response**:
-1. "I'll compile and upload the Arduino sketch to COM4."
+1. "I'll compile and upload the Arduino sketch to COM3."
 2. Executes: `arduino-cli compile --fqbn arduino:avr:nano client/main`
-3. If compile succeeds: Executes `arduino-cli upload -p COM4 --fqbn arduino:avr:nano client/main`
+3. If compile succeeds: Executes `arduino-cli upload -p COM3 --fqbn arduino:avr:nano client/main`
 4. If compile fails: Reports errors and suggests fixes
 5. Reports success or provides troubleshooting steps
 

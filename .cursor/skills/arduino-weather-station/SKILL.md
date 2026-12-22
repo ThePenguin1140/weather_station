@@ -7,7 +7,7 @@ description: Compile, upload, and monitor Arduino sketches for the weather stati
 
 ## Arduino Configuration
 
-- **Port**: COM4
+- **Port**: COM3
 - **FQBN**: arduino:avr:nano
 - **Sketch Location**: `client/main/main.ino`
 - **Board**: Arduino Nano (ATmega328P)
@@ -31,8 +31,8 @@ Use when: User wants to compile Arduino code, build the weather station Arduino 
 # Compile first (if not already done)
 arduino-cli compile --fqbn arduino:avr:nano client/main
 
-# Upload to COM4
-arduino-cli upload -p COM4 --fqbn arduino:avr:nano client/main
+# Upload to COM3
+arduino-cli upload -p COM3 --fqbn arduino:avr:nano client/main
 ```
 
 Use when: User wants to upload sketch, flash the Arduino, or deploy Arduino code.
@@ -46,7 +46,7 @@ Use when: User wants to upload sketch, flash the Arduino, or deploy Arduino code
 ## Monitor Serial Output
 
 ```powershell
-arduino-cli monitor -p COM4
+arduino-cli monitor -p COM3
 ```
 
 Use when: User wants to see Arduino serial output, monitor the Arduino, or view debug messages.
@@ -64,12 +64,12 @@ arduino-cli compile --fqbn arduino:avr:nano client/main
 
 2. **If compile succeeds, upload**:
 ```powershell
-arduino-cli upload -p COM4 --fqbn arduino:avr:nano client/main
+arduino-cli upload -p COM3 --fqbn arduino:avr:nano client/main
 ```
 
 3. **Optionally start serial monitor** (if user requests):
 ```powershell
-arduino-cli monitor -p COM4
+arduino-cli monitor -p COM3
 ```
 
 Use when: User wants to update Arduino code, deploy Arduino changes, or compile and upload.
@@ -101,7 +101,7 @@ Use when: User reports missing library errors or needs to install dependencies.
 ### Bootloader Selection
 If upload fails, try the "ATmega328P (Old Bootloader)" variant:
 ```powershell
-arduino-cli upload -p COM4 --fqbn arduino:avr:nano:bootloader=oldbootloader client/main
+arduino-cli upload -p COM3 --fqbn arduino:avr:nano:bootloader=oldbootloader client/main
 ```
 
 ### Port Not Found
