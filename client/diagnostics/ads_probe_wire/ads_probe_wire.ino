@@ -103,8 +103,8 @@ static bool pcfReadChannel(uint8_t addr, uint8_t ch, uint8_t& out) {
   Wire.beginTransmission(addr);
   Wire.write(ch);  // 0x00..0x03 select AIN0..AIN3
   if (Wire.endTransmission() != 0) return false;
-  if (Wire.requestFrom(addr, (uint8_t)1) != 1) return false;
-  if (!Wire.available()) return false;
+  if (Wire.requestFrom(addr, (uint8_t)2) != 2) return false;
+  Wire.read();  // stale: result of the previous conversion
   out = Wire.read();
   return true;
 }
