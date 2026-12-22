@@ -77,13 +77,15 @@ static float adsVolts(int16_t raw, float fsVolts) {
 }
 
 // PCF8591: stop-then-read after control byte (not repeated-start).
+// Each byte read returns the *previous* conversion and starts the next one, so
+// the first byte belongs to whichever channel was read last. Discard it.
 static bool pcfReadChannel(uint8_t addr, uint8_t ch, uint8_t& out) {
   if (ch > 3) return false;
   Wire.beginTransmission(addr);
   Wire.write(ch);
   if (Wire.endTransmission() != 0) return false;
-  if (Wire.requestFrom(addr, (uint8_t)1) != 1) return false;
-  if (!Wire.available()) return false;
+  if (Wire.requestFrom(addr, (uint8_t)2) != 2) return false;
+  Wire.read();  // stale: result of the previous conversion
   out = Wire.read();
   return true;
 }

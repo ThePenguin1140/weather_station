@@ -34,16 +34,20 @@ PCF8591 channels read OK: 0 207 0 184
 Identified: PCF8591 (8-bit ADC/DAC)
 ```
 
+> **Note:** this output predates the stale-byte fix, so each value belongs to the channel *before* it: 207 is ch0 (light) and 184 is ch2 (battery, ~3.6 V).
+
 Stable 8-bit values on ch1 (~207) and ch3 (~182–184) match the earlier ~205 counts seen through the Adafruit driver (misinterpreted 8-bit data as 16-bit).
 
 ### Channel snapshot
 
-| Ch  | Schematic use     | Typical raw | Note                                       |
-| --- | ----------------- | ----------- | ------------------------------------------ |
-| 0   | Light (LDR)       | 0–173       | Often 0 — verify wiring / pin map on clone |
-| 1   | UV                | ~207        | Stable                                     |
-| 2   | Solar battery (+) | 0           | Often 0 — verify wiring                    |
-| 3   | Shunt / current   | ~182–184    | Stable                                     |
+Remapped from the readings above (first byte discarded):
+
+| Ch  | Schematic use     | Typical raw | Note                                            |
+| --- | ----------------- | ----------- | ----------------------------------------------- |
+| 0   | Light (LDR)       | ~207        | 231 on 2026-12-21                               |
+| 1   | UV                | 0           | 0 on 2026-12-21                                 |
+| 2   | Solar battery (+) | ~182–184    | ~3.6 V; 0 on 2026-12-21                         |
+| 3   | Shunt / current   | 0–173       | ~30, drifting, on 2026-12-21                    |
 
 Software deltas `ch0−ch1` and `ch2−ch3` are printed for comparison; PCF8591 has **no hardware differential mode**.
 
@@ -60,7 +64,8 @@ PCF8591 protocol (per channel):
 Wire.beginTransmission(0x48);
 Wire.write(channel);   // 0x00..0x03 = AIN0..AIN3
 Wire.endTransmission();
-Wire.requestFrom(0x48, 1);
+Wire.requestFrom(0x48, 2);
+Wire.read();                 // discard: result of the previous conversion
 uint8_t raw = Wire.read();   // 0–255
 ```
 
