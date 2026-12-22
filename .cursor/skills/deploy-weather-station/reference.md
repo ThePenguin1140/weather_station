@@ -22,7 +22,7 @@
 - Always activate before Python commands: `.\venv\Scripts\Activate.ps1`
 
 ### Arduino Configuration
-- Port: COM4
+- Port: COM3
 - FQBN: arduino:avr:nano
 - Sketch: client/main
 

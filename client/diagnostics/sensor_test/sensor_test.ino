@@ -7,10 +7,10 @@
  *   1) I2C scan
  *   2) Try BME280  @ 0x76 (then 0x77 fallback)
  *   3) Try AS5600  @ 0x36
- *   4) Try ADS1115 @ 0x48 (Rev 3 board, ADDR→GND)
+ *   4) Identify the ADC @ 0x48: ADS1115 or PCF8591 clone (Rev 3 board, ADDR→GND)
  *   5) 1-Wire scan on D2 — list ROM IDs, decode family code
  *   6) DallasTemperature.begin() and confirm DS18B20 count
- *   7) Loop reading whatever initialized
+ *   7) Loop reading whatever initialized, plus wind (A2) and soil moisture (A3)
  *
  * If any one device begins here but not in main.ino, the difference
  * is the clock prescaler / power-saving config in main.ino, not hardware.
@@ -31,13 +31,17 @@
 // DS18B20 soil temperature on the 1-Wire bus (D2, matches main.ino).
 #define ONE_WIRE_BUS 2
 
+// Native analog pins (match main.ino).
+#define WIND_SPEED_PIN    A2
+#define SOIL_MOISTURE_PIN A3
+
 Adafruit_BME280  bme;
 Adafruit_AS5600  as5600;
 Adafruit_ADS1115 ads;
 OneWire          oneWire(ONE_WIRE_BUS);
 DallasTemperature dsSensor(&oneWire);
 
-bool bmeOk = false, asOk = false, adsOk = false, dsOk = false;
+bool bmeOk = false, asOk = false, adsOk = false, pcfOk = false, dsOk = false;
 uint8_t bmeAddr = 0, adsAddr = 0;
 uint8_t dsCount = 0;
 
@@ -67,6 +71,41 @@ static bool tryBme(uint8_t addr) {
     Serial.print(F("    sensorID = 0x"));
     Serial.println(bme.sensorID(), HEX);  // 0x60 = BME280, 0x58 = BMP280, 0x56/0x57 = BMP280 prerelease
   }
+  return ok;
+}
+
+// An ADS1115 powers up with config register 0x8583; a PCF8591 clone does not.
+// ads.begin() only checks for an I2C ACK, so it "succeeds" on a PCF8591 and the
+// first readADC_SingleEnded() then waits forever for a conversion-ready bit.
+static bool isAds1115(uint8_t addr) {
+  Wire.beginTransmission(addr);
+  Wire.write(0x01);
+  if (Wire.endTransmission(false) != 0) return false;
+  if (Wire.requestFrom(addr, (uint8_t)2) != 2) return false;
+  uint8_t hi = Wire.read();
+  uint8_t lo = Wire.read();
+  return hi == 0x85 && lo == 0x83;
+}
+
+// The first byte of every PCF8591 read is the previous conversion; discard it.
+static bool pcfRead(uint8_t addr, uint8_t ch, uint8_t& out) {
+  Wire.beginTransmission(addr);
+  Wire.write(ch);
+  if (Wire.endTransmission() != 0) return false;
+  if (Wire.requestFrom(addr, (uint8_t)2) != 2) return false;
+  Wire.read();
+  out = Wire.read();
+  return true;
+}
+
+static bool tryPcf(uint8_t addr) {
+  Serial.print(F("  PCF8591 read @ 0x"));
+  Serial.print(addr, HEX);
+  Serial.print(F(" ... "));
+  uint8_t v;
+  bool ok = true;
+  for (uint8_t ch = 0; ch < 4; ch++) ok = pcfRead(addr, ch, v) && ok;
+  Serial.println(ok ? F("OK") : F("FAIL"));
   return ok;
 }
 
@@ -162,8 +201,9 @@ void setup() {
     Serial.println(as5600.isMagnetDetected() ? F("yes") : F("NO"));
   }
 
-  Serial.println(F("\n[ADS1115]"));
-  adsOk = tryAds(ADS1115_ADDRESS);
+  Serial.println(F("\n[ADC]"));
+  if (isAds1115(ADS1115_ADDRESS)) adsOk = tryAds(ADS1115_ADDRESS);
+  else pcfOk = tryPcf(ADS1115_ADDRESS);
   if (adsOk) {
     adsAddr = ADS1115_ADDRESS;
     ads.setGain(GAIN_TWOTHIRDS);
@@ -179,7 +219,8 @@ void setup() {
   Serial.println(F("\n---- summary ----"));
   Serial.print(F("BME280  : "));  Serial.println(bmeOk ? F("OK") : F("FAIL"));
   Serial.print(F("AS5600  : "));  Serial.println(asOk  ? F("OK") : F("FAIL"));
-  Serial.print(F("ADS1115 : "));  Serial.println(adsOk ? F("OK") : F("FAIL"));
+  Serial.print(F("ADC     : "));
+  Serial.println(adsOk ? F("OK (ADS1115)") : pcfOk ? F("OK (PCF8591)") : F("FAIL"));
   Serial.print(F("DS18B20 : "));  Serial.println(dsOk  ? F("OK") : F("FAIL"));
   Serial.println(F("Looping reads every 3s...\n"));
 }
@@ -215,6 +256,22 @@ void loop() {
     Serial.print(F("  ch3="));
     Serial.println(ads.readADC_SingleEnded(3));
   }
+  if (pcfOk) {
+    Serial.print(F("PCF"));
+    for (uint8_t ch = 0; ch < 4; ch++) {
+      uint8_t v = 0;
+      Serial.print(F("  ch"));
+      Serial.print(ch);
+      Serial.print('=');
+      if (pcfRead(ADS1115_ADDRESS, ch, v)) Serial.print(v);
+      else Serial.print(F("ERR"));
+    }
+    Serial.println();
+  }
+  Serial.print(F("ANALOG wind="));
+  Serial.print(analogRead(WIND_SPEED_PIN));
+  Serial.print(F("  moisture="));
+  Serial.println(analogRead(SOIL_MOISTURE_PIN));
   if (dsOk) {
     dsSensor.requestTemperatures();
     float c = dsSensor.getTempCByIndex(0);

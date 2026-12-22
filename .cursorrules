@@ -37,7 +37,7 @@ weather_station/
 - **Python**: 3.7+ (use virtual environment)
 - **Virtual Environment**: `venv/` (activate with `.\venv\Scripts\Activate.ps1`)
 - **Arduino CLI**: Use `arduino-cli` for Arduino operations
-- **Arduino Port**: COM4
+- **Arduino Port**: COM3
 - **Arduino Board**: arduino:avr:nano
 
 ### Remote (Raspberry Pi 4 Model B)
@@ -176,14 +176,14 @@ arduino-cli board list
 arduino-cli compile --fqbn arduino:avr:nano client/main
 ```
 
-**Upload to Arduino Nano (COM4)**:
+**Upload to Arduino Nano (COM3)**:
 ```powershell
-arduino-cli upload -p COM4 --fqbn arduino:avr:nano client/main
+arduino-cli upload -p COM3 --fqbn arduino:avr:nano client/main
 ```
 
 **Monitor Serial Output**:
 ```powershell
-arduino-cli monitor -p COM4
+arduino-cli monitor -p COM3
 ```
 
 **Install Libraries**:
@@ -196,7 +196,7 @@ arduino-cli lib install "ArduinoJson"
 ### Arduino Configuration
 - **Board**: Arduino Nano
 - **FQBN**: arduino:avr:nano
-- **Port**: COM4
+- **Port**: COM3
 - **Processor**: ATmega328P (may need "Old Bootloader" variant)
 - **Sketch Location**: `client/main/main.ino`
 
@@ -239,8 +239,8 @@ arduino-cli lib install "ArduinoJson"
 ### Update Arduino Sketch
 1. Edit `client/main/main.ino`
 2. Compile: `arduino-cli compile --fqbn arduino:avr:nano client/main`
-3. Upload: `arduino-cli upload -p COM4 --fqbn arduino:avr:nano client/main`
-4. Monitor: `arduino-cli monitor -p COM4` (optional)
+3. Upload: `arduino-cli upload -p COM3 --fqbn arduino:avr:nano client/main`
+4. Monitor: `arduino-cli monitor -p COM3` (optional)
 
 ### Debug Service Issues
 1. Check service status via SSH
@@ -308,7 +308,7 @@ The agent should proactively reference these files and use them as the primary s
 
 - **Local Context**: Windows PowerShell, project root directory
 - **Remote Context**: Raspberry Pi via SSH, Linux bash commands
-- **Arduino Context**: Local Windows, COM4 port, arduino-cli commands
+- **Arduino Context**: Local Windows, COM3 port, arduino-cli commands
 
 Always indicate which context commands should run in.
 

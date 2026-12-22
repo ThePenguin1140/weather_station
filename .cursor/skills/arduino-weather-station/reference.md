@@ -6,9 +6,9 @@
 **User**: "Upload the latest Arduino code"
 
 **Agent Response**:
-1. "I'll compile and upload the Arduino sketch to COM4."
+1. "I'll compile and upload the Arduino sketch to COM3."
 2. Executes: `arduino-cli compile --fqbn arduino:avr:nano client/main`
-3. If compile succeeds: Executes `arduino-cli upload -p COM4 --fqbn arduino:avr:nano client/main`
+3. If compile succeeds: Executes `arduino-cli upload -p COM3 --fqbn arduino:avr:nano client/main`
 4. If compile fails: Reports errors and suggests fixes
 5. Reports success or provides troubleshooting steps
 
@@ -18,16 +18,16 @@
 **Agent Response**:
 1. "I'll compile the sketch first, then upload it."
 2. Executes: `arduino-cli compile --fqbn arduino:avr:nano client/main`
-3. If successful: "Compilation successful. Uploading to COM4..."
-4. Executes: `arduino-cli upload -p COM4 --fqbn arduino:avr:nano client/main`
+3. If successful: "Compilation successful. Uploading to COM3..."
+4. Executes: `arduino-cli upload -p COM3 --fqbn arduino:avr:nano client/main`
 5. Reports upload status
 
 ### Example 3: Monitor Serial Output
 **User**: "Show me the Arduino serial output"
 
 **Agent Response**:
-1. "I'll start the serial monitor on COM4. Press Ctrl+C to stop."
-2. Executes: `arduino-cli monitor -p COM4`
+1. "I'll start the serial monitor on COM3. Press Ctrl+C to stop."
+2. Executes: `arduino-cli monitor -p COM3`
 3. Note: This runs continuously until user stops it
 
 ## Common Troubleshooting

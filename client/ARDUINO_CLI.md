@@ -7,7 +7,7 @@ This guide provides instructions for using Arduino CLI to compile, upload, and i
 - **Arduino Nano** connected to computer via USB
 - **Windows** operating system (PowerShell)
 - **Arduino CLI** installed (see Installation section)
-- **COM Port**: COM4 (verify with `arduino-cli board list`)
+- **COM Port**: COM3 (verify with `arduino-cli board list`)
 
 ## Installation
 
@@ -53,10 +53,10 @@ This guide provides instructions for using Arduino CLI to compile, upload, and i
 arduino-cli board list
 ```
 
-Expected output should show your Arduino Nano on COM4:
+Expected output should show your Arduino Nano on COM3:
 ```
 Port         Type              Board Name              FQBN
-COM4         Serial Port       Arduino Nano            arduino:avr:nano
+COM3         Serial Port       Arduino Nano            arduino:avr:nano
 ```
 
 ### Board Details
@@ -69,7 +69,7 @@ arduino-cli board details -b arduino:avr:nano
 ### Board FQBN
 
 - **FQBN**: `arduino:avr:nano`
-- **Port**: `COM4` (verify with `arduino-cli board list`)
+- **Port**: `COM3` (verify with `arduino-cli board list`)
 - **Processor**: ATmega328P (may need "Old Bootloader" variant)
 
 ## Library Management
@@ -168,22 +168,22 @@ arduino-cli compile --fqbn arduino:avr:nano:cpu=atmega328old client/main
 ### Basic Upload
 
 ```powershell
-# Upload compiled sketch to Arduino Nano on COM4
-arduino-cli upload -p COM4 --fqbn arduino:avr:nano client/main
+# Upload compiled sketch to Arduino Nano on COM3
+arduino-cli upload -p COM3 --fqbn arduino:avr:nano client/main
 ```
 
 ### Upload with Verbose Output
 
 ```powershell
 # Upload with detailed output
-arduino-cli upload -p COM4 --fqbn arduino:avr:nano --verbose client/main
+arduino-cli upload -p COM3 --fqbn arduino:avr:nano --verbose client/main
 ```
 
 ### Upload for Old Bootloader
 
 ```powershell
 # Upload for old bootloader variant
-arduino-cli upload -p COM4 --fqbn arduino:avr:nano:cpu=atmega328old client/main
+arduino-cli upload -p COM3 --fqbn arduino:avr:nano:cpu=atmega328old client/main
 ```
 
 ### Upload Workflow
@@ -195,14 +195,14 @@ Complete workflow (compile + upload):
 arduino-cli compile --fqbn arduino:avr:nano client/main
 
 # 2. Upload
-arduino-cli upload -p COM4 --fqbn arduino:avr:nano client/main
+arduino-cli upload -p COM3 --fqbn arduino:avr:nano client/main
 ```
 
 Or compile and upload in one step:
 
 ```powershell
 # Compile and upload
-arduino-cli compile --fqbn arduino:avr:nano --upload -p COM4 client/main
+arduino-cli compile --fqbn arduino:avr:nano --upload -p COM3 client/main
 ```
 
 ### Common Upload Issues
@@ -218,7 +218,7 @@ arduino-cli compile --fqbn arduino:avr:nano --upload -p COM4 client/main
 - Manual reset during upload
 
 **Error: Permission denied**
-- Solution: Close other programs using COM4 (Serial Monitor, Arduino IDE)
+- Solution: Close other programs using COM3 (Serial Monitor, Arduino IDE)
 - Check if another process has the port open
 
 ## Serial Monitoring
@@ -227,13 +227,13 @@ arduino-cli compile --fqbn arduino:avr:nano --upload -p COM4 client/main
 
 ```powershell
 # Monitor serial output from Arduino (9600 baud)
-arduino-cli monitor -p COM4
+arduino-cli monitor -p COM3
 
 # Monitor with specific baud rate
-arduino-cli monitor -p COM4 --config baudrate=9600
+arduino-cli monitor -p COM3 --config baudrate=9600
 
 # Monitor with timestamp
-arduino-cli monitor -p COM4 --timestamp
+arduino-cli monitor -p COM3 --timestamp
 ```
 
 **Note**: Press Ctrl+C to stop monitoring.
@@ -242,10 +242,10 @@ arduino-cli monitor -p COM4 --timestamp
 
 ```powershell
 # List monitor configurations
-arduino-cli monitor -p COM4 --list
+arduino-cli monitor -p COM3 --list
 
 # Monitor with custom configuration
-arduino-cli monitor -p COM4 --config baudrate=9600 --config line ending=LF
+arduino-cli monitor -p COM3 --config baudrate=9600 --config line ending=LF
 ```
 
 ## Complete Workflow Examples
@@ -269,27 +269,27 @@ arduino-cli lib install "ArduinoJson"
 arduino-cli compile --fqbn arduino:avr:nano client/main
 
 # 4. Upload to Arduino
-arduino-cli upload -p COM4 --fqbn arduino:avr:nano client/main
+arduino-cli upload -p COM3 --fqbn arduino:avr:nano client/main
 
 # 5. Monitor output
-arduino-cli monitor -p COM4
+arduino-cli monitor -p COM3
 ```
 
 ### Example 2: Quick Update (After Code Changes)
 
 ```powershell
 # Compile and upload in one command
-arduino-cli compile --fqbn arduino:avr:nano --upload -p COM4 client/main
+arduino-cli compile --fqbn arduino:avr:nano --upload -p COM3 client/main
 ```
 
 ### Example 3: Debugging with Serial Monitor
 
 ```powershell
 # 1. Upload sketch
-arduino-cli upload -p COM4 --fqbn arduino:avr:nano client/main
+arduino-cli upload -p COM3 --fqbn arduino:avr:nano client/main
 
 # 2. Open serial monitor immediately
-arduino-cli monitor -p COM4
+arduino-cli monitor -p COM3
 ```
 
 ## Troubleshooting
@@ -312,7 +312,7 @@ arduino-cli monitor -p COM4
 **Solutions**:
 1. **Try Old Bootloader variant**:
    ```powershell
-   arduino-cli upload -p COM4 --fqbn arduino:avr:nano:cpu=atmega328old client/main
+   arduino-cli upload -p COM3 --fqbn arduino:avr:nano:cpu=atmega328old client/main
    ```
 
 2. **Manual Reset Timing**:
@@ -353,7 +353,7 @@ arduino-cli core update-index
 ### Serial Monitor Issues
 
 **Port Already in Use**:
-- Close other programs using COM4
+- Close other programs using COM3
 - Close Arduino IDE Serial Monitor
 - Wait a few seconds and try again
 
@@ -382,10 +382,10 @@ arduino-cli board list
 arduino-cli compile --fqbn arduino:avr:nano client/main
 
 # Upload
-arduino-cli upload -p COM4 --fqbn arduino:avr:nano client/main
+arduino-cli upload -p COM3 --fqbn arduino:avr:nano client/main
 
 # Monitor
-arduino-cli monitor -p COM4
+arduino-cli monitor -p COM3
 
 # Install library
 arduino-cli lib install "LibraryName"
