@@ -54,7 +54,7 @@ Arduino-based sensor transmitter for the weather station system.
 - **ch0 (A0)**: Light sensor (LDR R7)
 - **ch1 (A1)**: UV sensor (LM358 amplified)
 - **ch2 (A2)**: Solar battery voltage (~3.7V)
-- **ch3 (A3)**: Post-shunt node — load current = (ch2 − ch3) / R8 (R8 = 11Ω)
+- **ch3 (A3)**: Post-shunt node — load current = (ch2 − ch3) / R8 (R8 = 56.6Ω)
 
 #### Status LED
 - **Anode**: Digital Pin 13 (via resistor)
@@ -120,7 +120,7 @@ Edit the following constants in `main.ino` if needed:
 #define BME280_ADDRESS 0x76   // BME280 I2C address (0x76 or 0x77)
 #define AS5600_ADDRESS 0x36   // AS5600 I2C address (fixed at 0x36)
 #define ADS1115_ADDRESS 0x48  // ADS1115 4-channel ADC I2C address (ADDR→GND on Rev 3)
-#define CURRENT_SHUNT_R8 11.0 // Current-sense shunt R8 in ohms
+#define CURRENT_SHUNT_R8 56.6 // Current-sense shunt R8 in ohms
 #define SLEEP_CYCLES 38       // 38 × 8s watchdog cycles ≈ 5 min between transmissions
 ```
 

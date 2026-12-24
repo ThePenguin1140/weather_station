@@ -59,7 +59,7 @@
 // ch3 = post-shunt node. Load current = (ch2 - ch3) / R8 (software delta on PCF8591).
 // Current-sense shunt R8 in the Solar Battery Case (ohms).
 // Ig = (V_ch2 - V_ch3) / R8  (see project current-draw calculation).
-#define CURRENT_SHUNT_R8 11.0
+#define CURRENT_SHUNT_R8 56.6
 
 // When ENABLE_POWER_SAVING is true, serial is disabled entirely.
 #define ENABLE_POWER_SAVING false
